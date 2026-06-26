@@ -1,0 +1,951 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+
+% --- Colores ---
+\definecolor{nexordark}{RGB}{40,50,65}
+\definecolor{nexorgray}{RGB}{95,108,120}
+\definecolor{codeblue}{RGB}{0,70,180}
+\definecolor{codegreen}{RGB}{0,120,0}
+\definecolor{codebg}{RGB}{248,248,250}
+\definecolor{rowalt}{RGB}{245,246,248}
+\definecolor{voz}{RGB}{230,242,255}      % azul claro para cuadros de voz
+\definecolor{pantalla}{RGB}{235,255,235} % verde claro para cuadros de pantalla
+\definecolor{tecnico}{RGB}{255,250,230}  % amarillo suave para bloque tecnico
+
+% --- Cajas de guion ---
+\newtcolorbox{vozbox}{
+  colback=voz, colframe=codeblue!60,
+  fonttitle=\bfseries\small\color{codeblue},
+  title=\textbf{VOZ (narrador)},
+  breakable, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  boxrule=0.8pt
+}
+\newtcolorbox{pantallabox}{
+  colback=pantalla, colframe=codegreen!70,
+  fonttitle=\bfseries\small\color{codegreen!70!black},
+  title=\textbf{PANTALLA},
+  breakable, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  boxrule=0.8pt
+}
+\newtcolorbox{tecnicobox}{
+  colback=tecnico, colframe=nexorgray,
+  fonttitle=\bfseries\small\color{nexordark},
+  title=\textbf{TECNICO},
+  breakable, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  boxrule=0.8pt
+}
+
+% --- Código ---
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codeblue}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{orange!80!black},
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{codebg},
+  rulecolor=\color{nexorgray!40},
+  showstringspaces=false,
+  tabsize=2,
+  numbers=none,
+  morekeywords={const,let,async,await,import,export,from,of,require,
+                module,class,return,throw,try,catch,finally,if,else,
+                useState,useEffect,setInterval,clearInterval,new,true,false}
+}
+
+% --- Encabezado ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{nexorgray}Nexor -- Gui\'on de Video}
+\fancyhead[R]{\small\color{nexorgray}Punto~1: Mejoras e Implementaciones}
+\fancyfoot[C]{\small\thepage}
+
+% --- Titulos ---
+\titleformat{\section}
+  {\large\bfseries\color{nexordark}}{\thesection.}{0.6em}{}[\color{nexordark}\titlerule]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{nexordark}}{\thesubsection}{0.5em}{}
+
+\newcommand{\code}[1]{\colorbox{codebg}{\texttt{\small #1}}}
+
+% ============================================================================
+\begin{document}
+
+% --- PORTADA ---
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{2cm}
+  \includegraphics[width=0.38\textwidth]{nexor_logo.png}
+  \vspace{1.8cm}
+
+  {\LARGE\bfseries\color{nexordark}Sistema Nexor}\\[0.4cm]
+  \textcolor{nexorgray}{\rule{0.6\textwidth}{1pt}}\\[0.4cm]
+  {\large\bfseries Gui\'on de Video}\\[0.2cm]
+  {\large Punto~1: Mejoras, Correcciones y Despliegue}
+  \\[0.3cm]
+  \textcolor{nexorgray}{\rule{0.6\textwidth}{1pt}}
+
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Integrante:}  & Roberto Emmanuel Mart\'inez Res\'endiz \\[5pt]
+    \textbf{Asignatura:}  & Metodolog\'ia de proyectos \\[5pt]
+    \textbf{Docente:}     & M.C.~Ang\'elica Gardu\~no Bustamante \\[5pt]
+    \textbf{Fecha:}       & Mayo 2026 \\
+  \end{tabular}
+  \vspace{1.5cm}
+
+  \begin{center}
+    \small\textit{
+      Leyenda de cuadros: \quad
+      \colorbox{voz}{\strut\color{codeblue}\textbf{VOZ}} lo que se dice en c\'amara \quad
+      \colorbox{pantalla}{\strut\color{codegreen!70!black}\textbf{PANTALLA}} lo que se muestra \quad
+      \colorbox{tecnico}{\strut\color{nexordark}\textbf{T\'ECNICO}} c\'omo se implement\'o
+    }
+  \end{center}
+\end{titlepage}
+
+% --- INDICE ---
+\clearpage
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+
+% ============================================================================
+\section{Introducci\'on al video}
+% ============================================================================
+
+\begin{vozbox}
+``Buenos d\'ias. En este video voy a mostrar y explicar todas las mejoras,
+correcciones y el despliegue en producci\'on que realic\'e sobre \textbf{Nexor},
+un sistema web de gesti\'on de proyectos desarrollado con React, Node.js y MySQL.
+El Punto~1 incluye cinco mejoras funcionales, tres correcciones de errores y la
+configuraci\'on completa del sistema en Railway.
+Vamos a ver cada una directamente en la p\'agina.''
+\end{vozbox}
+
+\begin{pantallabox}
+P\'agina de inicio de sesi\'on de Nexor en producci\'on:\\
+\url{https://nexorfront-production.up.railway.app}
+\end{pantallabox}
+
+% ============================================================================
+\section{Mejora~1 -- B\'usqueda y filtros en el tablero Kanban}
+% ============================================================================
+
+\subsection{D\'onde se encuentra}
+
+\begin{pantallabox}
+\textbf{Ruta:} Iniciar sesi\'on como Administrador o SuperAdministrador
+$\to$ seleccionar un proyecto $\to$ secci\'on \textbf{Tareas}.\\[4pt]
+Mostrar la barra horizontal encima del tablero Kanban que contiene:
+\begin{itemize}[noitemsep]
+  \item Un campo de b\'usqueda con lupa (``Buscar tarea por nombre o
+        descripci\'on...'')
+  \item Un selector desplegable \textbf{Prioridad}
+  \item Un selector desplegable \textbf{Asignado a}
+  \item El bot\'on \textbf{Limpiar filtros} (aparece solo cuando hay filtros
+        activos, en rojo)
+  \item Una etiqueta azul que muestra \textit{``X de Y tareas''} cuando
+        hay filtros activos
+\end{itemize}
+Escribir en el buscador para demostrar el filtrado en tiempo real.
+Activar filtro de prioridad ``Alta'' y mostrar c\'omo las otras tarjetas
+desaparecen del Kanban.
+Combinar ambos filtros al mismo tiempo.
+\end{pantallabox}
+
+\begin{vozbox}
+``Antes de esta mejora el tablero Kanban no ten\'ia ning\'un tipo de
+b\'usqueda ni filtrado. El \'unico recurso era revisar todas las tarjetas
+una por una. Con proyectos grandes eso es ineficiente.
+
+Se agregaron tres controles: b\'usqueda por texto, filtro por prioridad y
+filtro por responsable. Los tres son acumulativos, es decir, puedes
+combinarlos al mismo tiempo.
+
+Aqu\'i pueden ver c\'omo al escribir en el campo de b\'usqueda, el tablero
+se actualiza instant\'aneamente sin recargar la p\'agina. Lo mismo ocurre
+con los selectores de prioridad y de responsable.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Implementaci\'on}
+
+Se agregaron tres variables de estado en React con \code{useState}:
+\begin{lstlisting}
+const [searchText,     setSearchText]     = useState('');
+const [filterPriority, setFilterPriority] = useState(null);
+const [filterAssignee, setFilterAssignee] = useState(null);
+\end{lstlisting}
+
+La lista de tareas se filtra en tiempo real con \code{filteredTasks}.
+Esta variable no es un estado sino una derivaci\'on calculada: cada vez que
+React re-renderiza el componente, recalcula la lista aplicando los tres
+criterios:
+\begin{lstlisting}
+const filteredTasks = tasks.filter(task => {
+    const matchSearch = !searchText ||
+        task.nombre?.toLowerCase()
+             .includes(searchText.toLowerCase()) ||
+        task.descripcion?.toLowerCase()
+             .includes(searchText.toLowerCase());
+    const matchPriority = !filterPriority ||
+        task.prioridad === filterPriority;
+    const matchAssignee = !filterAssignee ||
+        task.id_usuario_asignado === filterAssignee;
+    return matchSearch && matchPriority && matchAssignee;
+});
+\end{lstlisting}
+Cuando el usuario escribe una letra, \code{onChange} llama a
+\code{setSearchText}, React actualiza el estado, re-renderiza el componente
+y \code{filteredTasks} tiene el nuevo valor. El tablero muestra solo las
+tarjetas que coinciden. No hay petici\'on al servidor: el filtrado es 100\%
+en el navegador sobre los datos ya cargados.
+
+\textbf{Archivo:}
+\code{frontend/src/pages/Administrador/AdminTasks/AdminTasksContent.jsx}
+(tambi\'en en la vista SuperAdministrador)
+\end{tecnicobox}
+
+% ============================================================================
+\section{Mejora~2 -- Exportaci\'on de tareas a CSV}
+% ============================================================================
+
+\subsection{D\'onde se encuentra}
+
+\begin{pantallabox}
+\textbf{Ruta:} Misma secci\'on \textbf{Tareas} del proyecto.\\[4pt]
+Al extremo derecho de la barra de herramientas del Kanban est\'a el bot\'on
+\textbf{``Exportar CSV''} con un \'icono de descarga.\\[4pt]
+Demostrar:
+\begin{enumerate}[noitemsep]
+  \item Sin filtros activos: hacer clic en el bot\'on y abrir el archivo
+        descargado en Excel mostrando todas las columnas.
+  \item Aplicar el filtro de prioridad ``Alta'' y exportar de nuevo para
+        mostrar que el CSV solo contiene las tareas filtradas.
+\end{enumerate}
+Mostrar el nombre autom\'atico del archivo: \texttt{tareas\_NombreProyecto\_2026-05-06.csv}
+\end{pantallabox}
+
+\begin{vozbox}
+``La segunda mejora agrega un bot\'on de exportaci\'on. Al hacer clic,
+el sistema genera autom\'aticamente un archivo CSV con todas las tareas
+que se est\'an viendo en ese momento.
+
+Si hay filtros activos, el CSV respeta esos filtros: exporta solo lo que
+se ve en pantalla, no todas las tareas del proyecto.
+
+Abro el archivo en Excel y puedo ver todas las columnas: nombre, estado,
+prioridad, responsable, fechas de inicio y vencimiento.
+
+Lo importante es que esto funciona completamente en el navegador. No hay
+ninguna petici\'on extra al servidor.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Implementaci\'on}
+
+La funci\'on \code{exportToCSV} construye el archivo en memoria:
+\begin{lstlisting}
+const exportToCSV = () => {
+    const headers = ['Nombre','Descripcion','Estado','Prioridad',
+                     'Nivel de Riesgo','Fase del Ciclo de Vida',
+                     'Fecha Inicio','Fecha Vencimiento',
+                     'Asignado a','Creado por'];
+
+    // Solo las tareas visibles (ya filtradas)
+    const rows = filteredTasks.map(t => [
+        t.nombre ?? '',
+        (t.descripcion ?? '').replace(/,/g, ';'), // evita romper el CSV
+        t.estatus ?? '',
+        // ...demas campos
+        t.fechaVencimiento
+            ? dayjs(t.fechaVencimiento).format('DD/MM/YYYY') : '',
+    ]);
+
+    const csv = [headers, ...rows]
+        .map(r => r.map(v =>
+            `"${String(v).replace(/"/g, '""')}"`
+        ).join(',')).join('\n');
+
+    // BOM UTF-8: indica a Excel que el archivo es UTF-8
+    // sin esto los acentos salen corruptos
+    const blob = new Blob(['\uFEFF' + csv],
+                          { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    // Enlace invisible + clic programatico = descarga
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tareas_${project?.nombre}_`
+               + `${dayjs().format('YYYY-MM-DD')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url); // liberar memoria
+};
+\end{lstlisting}
+
+El \code{Blob} es un objeto binario en memoria del navegador.
+\code{URL.createObjectURL} genera una URL temporal que apunta a ese Blob.
+La t\'ecnica del enlace invisible con \code{.click()} es la forma est\'andar
+de forzar una descarga desde JavaScript sin redireccionar la p\'agina.
+
+\textbf{Archivo:}
+\code{frontend/src/pages/Administrador/AdminTasks/AdminTasksContent.jsx}
+\end{tecnicobox}
+
+% ============================================================================
+\section{Mejora~3 -- Actualizaci\'on autom\'atica del contador de notificaciones}
+% ============================================================================
+
+\subsection{D\'onde se encuentra}
+
+\begin{pantallabox}
+\textbf{Ruta:} Cualquier p\'agina del sistema -- barra de navegaci\'on
+superior, \'icono de campana con el n\'umero rojo.\\[4pt]
+Para demostrar:
+\begin{enumerate}[noitemsep]
+  \item Abrir el sistema con dos cuentas en paralelo (dos pesta\~nas o
+        navegadores diferentes).
+  \item Desde la cuenta del Administrador, crear o asignar una tarea
+        al Colaborador.
+  \item En la pesta\~na del Colaborador, esperar hasta 60~segundos sin
+        recargar la p\'agina.
+  \item Mostrar c\'omo el n\'umero del contador sube autom\'aticamente.
+\end{enumerate}
+\textit{(Alternativa si no hay tiempo: explicar verbalmente y mostrar el
+contador cambiando al navegar entre secciones.)}
+\end{pantallabox}
+
+\begin{vozbox}
+``Antes de esta mejora, el contador de notificaciones no le\'idas solo
+cambiaba cuando el usuario recargaba la p\'agina manualmente.
+
+La soluci\'on fue implementar \textit{polling}: una consulta autom\'atica
+al servidor cada 60 segundos. El navegador pregunta en segundo plano
+cu\'antas notificaciones no le\'idas hay y actualiza el n\'umero en la
+campana sin que el usuario haga nada.
+
+Aqu\'i pueden ver c\'omo el contador se actualiza solo sin necesidad de
+recargar la p\'agina.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Implementaci\'on}
+
+En el componente \code{Notifications.jsx} se agreg\'o un \code{useEffect}
+con \code{setInterval}:
+\begin{lstlisting}
+useEffect(() => {
+    loadUnreadCount();  // consulta inmediata al montar
+
+    // repetir cada 60 segundos (60_000 ms)
+    const interval = setInterval(loadUnreadCount, 60_000);
+
+    // cleanup: cancelar el temporizador al desmontar el componente
+    return () => clearInterval(interval);
+}, []); // [] = ejecutar solo al montar
+
+const loadUnreadCount = async () => {
+    try {
+        const res = await notificationService.getUnreadCount();
+        setUnreadCount(res.data?.count || 0);
+    } catch {
+        // fallo silencioso: el contador no cambia si hay error de red
+    }
+};
+\end{lstlisting}
+
+El \code{return () => clearInterval(interval)} es cr\'itico: cuando el
+usuario navega a otra p\'agina, React desmonta el componente y ejecuta
+esa funci\'on de limpieza, deteniendo el temporizador y evitando peticiones
+inn\-ecesarias al servidor.
+
+\textbf{Archivo:}
+\code{frontend/src/components/Notifications/Notifications.jsx}
+\end{tecnicobox}
+
+% ============================================================================
+\section{Mejora~4 -- Indicador de fortaleza de contrase\~na}
+% ============================================================================
+
+\subsection{D\'onde se encuentra}
+
+\begin{pantallabox}
+\textbf{Ruta:} P\'agina de \textbf{Registro} del sistema
+(\texttt{/register}).\\[4pt]
+Mostrar:
+\begin{enumerate}[noitemsep]
+  \item Navegar al formulario de registro.
+  \item Escribir una contrase\~na corta o simple (ej: ``abc'') y mostrar
+        la barra roja con la etiqueta \textbf{D\'ebil}.
+  \item Agregar n\'umeros (ej: ``abc123'') para pasar a \textbf{Regular}
+        (barra naranja).
+  \item Agregar may\'usculas y un car\'acter especial (ej: ``Abc123!'')
+        para llegar a \textbf{Fuerte} (barra verde).
+\end{enumerate}
+El indicador est\'a visible justo debajo del campo de contrase\~na, se
+actualiza en tiempo real conforme se escribe.
+\end{pantallabox}
+
+\begin{vozbox}
+``La cuarta mejora es el indicador de fortaleza de contrase\~na en el
+formulario de registro.
+
+Antes no hab\'ia ninguna gu\'ia visual y los usuarios pod\'ian registrarse
+con contrase\~nas de un solo car\'acter.
+
+Ahora, conforme el usuario escribe, una barra de progreso va cambiando
+de color. Roja significa d\'ebil, naranja es regular, verde es fuerte.
+
+Aqu\'i lo puedo demostrar en vivo: con una contrase\~na simple la barra
+est\'a en rojo. Al agregar n\'umeros sube a regular. Y al incluir una
+may\'uscula y un car\'acter especial alcanza el nivel fuerte.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Implementaci\'on}
+
+Se defini\'o la funci\'on \code{getPasswordStrength} que evalua cinco
+criterios y retorna un puntaje:
+\begin{lstlisting}
+const getPasswordStrength = (pwd) => {
+    if (!pwd) return { score: 0, label: '', color: '' };
+    let score = 0;
+    if (pwd.length >= 8)          score++; // longitud minima
+    if (/[A-Z]/.test(pwd))        score++; // mayuscula
+    if (/[a-z]/.test(pwd))        score++; // minuscula
+    if (/[0-9]/.test(pwd))        score++; // numero
+    if (/[^A-Za-z0-9]/.test(pwd)) score++; // caracter especial
+
+    if (score <= 2) return {
+        score: Math.round((score / 5) * 100),
+        label: 'Debil', color: '#ff4d4f'   // rojo
+    };
+    if (score === 3) return {
+        score: Math.round((score / 5) * 100),
+        label: 'Regular', color: '#faad14' // naranja
+    };
+    return {
+        score: Math.round((score / 5) * 100),
+        label: 'Fuerte', color: '#52c41a'  // verde
+    };
+};
+
+// Estado para el valor actual del campo
+const [passwordValue, setPasswordValue] = useState('');
+const pwdStrength = getPasswordStrength(passwordValue);
+\end{lstlisting}
+
+El resultado \code{pwdStrength} se pasa al componente \code{Progress} de
+Ant Design que dibuja la barra de color. La funci\'on se ejecuta en cada
+pulsaci\'on de tecla gracias al evento \code{onChange} del campo de
+contrase\~na.
+
+Las expresiones regulares (\code{/[A-Z]/}, etc.) eval\'uan si la
+contrase\~na contiene al menos un car\'acter de cada tipo. El
+\code{score} m\'aximo es~5 (uno por criterio); se convierte a porcentaje
+multiplicando por 20.
+
+\textbf{Archivo:}
+\code{frontend/src/pages/Auth/RegisterPage.jsx}
+\end{tecnicobox}
+
+% ============================================================================
+\section{Mejora~5 -- Bloqueo de fechas pasadas en reuniones}
+% ============================================================================
+
+\subsection{D\'onde se encuentra}
+
+\begin{pantallabox}
+\textbf{Ruta:} Secci\'on \textbf{Reuniones} del proyecto $\to$ bot\'on
+\textbf{``Nueva reuni\'on''} o editar una reuni\'on existente.\\[4pt]
+Mostrar:
+\begin{enumerate}[noitemsep]
+  \item Abrir el modal de nueva reuni\'on.
+  \item Hacer clic en el selector de fecha y hora.
+  \item Mostrar c\'omo los d\'ias anteriores al d\'ia de hoy aparecen
+        en gris y no se pueden seleccionar.
+  \item Seleccionar el d\'ia de hoy y mostrar c\'omo las horas ya
+        transcurridas tambi\'en est\'an deshabilitadas.
+  \item Intentar seleccionar una hora pasada del d\'ia actual para
+        mostrar que es imposible.
+\end{enumerate}
+\end{pantallabox}
+
+\begin{vozbox}
+``La quinta mejora bloquea la posibilidad de agendar reuniones en el
+pasado.
+
+Antes, el selector de fecha y hora no ten\'ia ninguna restricci\'on.
+Se pod\'ia crear una reuni\'on el~1 de enero del 2020, lo cual generaba
+datos inv\'alidos en la base de datos.
+
+Ahora los d\'ias pasados aparecen en gris y no se pueden seleccionar.
+Adem\'as, si se elige el d\'ia de hoy, las horas y minutos ya transcurridos
+tambi\'en est\'an bloqueados.
+
+Aqu\'i puedo demostrar c\'omo ninguna fecha del pasado es seleccionable,
+y c\'omo en el d\'ia actual solo aparecen disponibles los horarios futuros.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Implementaci\'on}
+
+Se configur\'o el componente \code{RangePicker} de Ant Design con dos
+funciones de restricci\'on:
+\begin{lstlisting}
+// Deshabilita cualquier dia anterior al inicio del dia actual
+const disabledDate = (current) =>
+    current && current < dayjs().startOf('day');
+
+// Deshabilita horas y minutos ya transcurridos (solo si es hoy)
+const disabledRangeTime = (_, type) => {
+    if (type === 'start') {
+        const now = dayjs();
+        return {
+            disabledHours: () =>
+                Array.from({ length: 24 }, (_, i) => i)
+                     .filter(h => h < now.hour()),
+            disabledMinutes: (selectedHour) =>
+                selectedHour === now.hour()
+                    ? Array.from({ length: 60 }, (_, i) => i)
+                           .filter(m => m < now.minute())
+                    : [],
+        };
+    }
+    return {};
+};
+\end{lstlisting}
+
+Ant Design llama a \code{disabledDate} para cada d\'ia del calendario;
+si retorna \code{true} ese d\'ia se pinta en gris.
+\code{dayjs().startOf('day')} representa las 00:00:00 de hoy, por lo que
+cualquier d\'ia anterior al actual queda bloqueado.
+
+Para las horas, \code{Array.from(\{length:24\},(\_, i)=>i)} genera
+\texttt{[0,1,...,23]}. Filtrar los valores menores a la hora actual da el
+listado de horas deshabilitadas.
+
+\textbf{Archivo:}
+\code{frontend/src/pages/Administrador/AdminMeetings/MeetingsContent.jsx}
+\end{tecnicobox}
+
+% ============================================================================
+\section{Correcciones de errores}
+% ============================================================================
+
+\subsection{Error~1 -- Modal de reuniones se cerraba sin mostrar errores}
+
+\begin{pantallabox}
+\textbf{Ruta:} Secci\'on Reuniones $\to$ \textbf{Nueva reuni\'on}.\\[4pt]
+Mostrar:
+\begin{enumerate}[noitemsep]
+  \item Abrir el modal dejando el t\'itulo en blanco.
+  \item Hacer clic en \textbf{Guardar}.
+  \item Mostrar que el modal permanece abierto y aparece el mensaje de
+        error espec\'ifico del campo (``Por favor ingresa un t\'itulo'').
+\end{enumerate}
+\end{pantallabox}
+
+\begin{vozbox}
+``Este error era especialmente confuso: al intentar guardar una reuni\'on
+con campos vac\'ios, el modal se cerraba sin mostrar nada. El usuario no
+sab\'ia si la reuni\'on se guard\'o o no.
+
+El problema era que Ant Design lanza un objeto de error con una estructura
+espec\'ifica cuando la validaci\'on falla, y el c\'odigo anterior no lo
+interpretaba correctamente.
+
+Ahora el modal se mantiene abierto, muestra el mensaje de error del campo
+correspondiente, y solo se cierra cuando la operaci\'on es exitosa.''
+\end{vozbox}
+
+\begin{tecnicobox}
+El m\'etodo \code{form.validateFields()} de Ant Design lanza una
+excepci\'on con la forma:
+\begin{lstlisting}
+{ errorFields: [{ name: ['titulo'], errors: ['Requerido'] }] }
+\end{lstlisting}
+El \code{catch} anterior intentaba leer \code{error.message} (que no existe
+en ese objeto) y ejecutaba \code{message.error(undefined)} -- que no
+muestra nada -- y la ejecuci\'on continuaba cerrando el modal.
+
+La correcci\'on separa los dos tipos de error:
+\begin{lstlisting}
+const handleModalOk = async () => {
+    let values;
+    try {
+        values = await form.validateFields();
+    } catch (validationError) {
+        const errorFields = validationError?.errorFields || [];
+        const msg = errorFields[0]?.errors?.[0]
+                  || 'Completa los campos requeridos';
+        message.error(msg);
+        return; // detiene la funcion: el modal NO se cierra
+    }
+    // Solo llega aqui si la validacion fue exitosa
+    try {
+        await meetingService.createMeeting(payload);
+        setIsModalVisible(false); // cierra solo al tener exito
+    } catch (error) {
+        message.error(error.response?.data?.message || 'Error');
+    }
+};
+\end{lstlisting}
+
+\textbf{Archivo:}
+\code{frontend/src/pages/Administrador/AdminMeetings/MeetingsContent.jsx}
+\end{tecnicobox}
+
+% -------------------------------------------------------
+
+\subsection{Error~2 -- Etiquetas de formulario invisibles}
+
+\begin{pantallabox}
+\textbf{Ruta:} P\'agina de \textbf{Inicio de sesi\'on} o de
+\textbf{Registro}.\\[4pt]
+Mostrar el formulario y se\~nalar que las etiquetas ``Correo
+electr\'onico'', ``Contrase\~na'', etc., son claramente visibles y
+legibles sobre el fondo claro del formulario.
+\end{pantallabox}
+
+\begin{vozbox}
+``Este error era visual: los campos del formulario de acceso exist\'ian y
+funcionaban, pero sus etiquetas eran invisibles porque ten\'ian color
+blanco sobre un fondo blanco.
+
+La causa fue un conflicto entre el archivo de estilos globales del
+proyecto y el archivo de estilos espec\'ifico de autenticaci\'on.
+Los estilos globales defin\'ian el texto en blanco para fondos oscuros,
+y los estilos de autenticaci\'on refor-zaban ese blanco en los labels.
+
+La soluci\'on fue ajustar el color de los labels a gris oscuro
+\texttt{\#333333} en los formularios de autenticaci\'on.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Causa:} \code{index.css} ten\'ia \code{color: rgba(255,255,255,0.87)}
+globalmente y \code{Auth.css} aplicaba \code{color: white} a los
+\code{.auth-form label}.
+
+\textbf{Correcci\'on en \code{Auth.css}:}
+\begin{lstlisting}[language={}]
+.auth-form label {
+    color: #333333; /* antes: white */
+}
+\end{lstlisting}
+
+\textbf{Archivos:}
+\code{frontend/src/index.css} y
+\code{frontend/src/pages/Auth/Auth.css}
+\end{tecnicobox}
+
+% -------------------------------------------------------
+
+\subsection{Error~3 -- Servidor no arrancaba (clase duplicada)}
+
+\begin{pantallabox}
+\textbf{Ruta:} Logs del servicio \textbf{nexorback} en Railway.\\[4pt]
+Mostrar (o leer) el mensaje de error que aparec\'ia en los logs:
+\begin{center}
+  \texttt{SyntaxError: Identifier `EmailService' has already been declared}
+\end{center}
+Mostrar el dashboard de Railway con el servicio en estado \textit{Running}
+despu\'es de la correcci\'on.
+\end{pantallabox}
+
+\begin{vozbox}
+``Al desplegar el backend en Railway, el servidor no arrancaba.
+En los logs aparec\'ia un error de sintaxis: el identificador
+\textit{EmailService} ya hab\'ia sido declarado.
+
+Lo que ocurri\'o fue que al reescribir el servicio de correo, el archivo
+original no se elimin\'o completamente. Qued\'o con dos declaraciones de
+la misma clase, lo cual en JavaScript es un error de sintaxis que impide
+que el archivo cargue.
+
+La soluci\'on fue eliminar el bloque duplicado.''
+\end{vozbox}
+
+\begin{tecnicobox}
+JavaScript (en modo de m\'odulos, que es el que usa Node.js) no permite
+declarar dos veces una variable o clase con el mismo nombre en el mismo
+\'ambito. El archivo ten\'ia:
+\begin{lstlisting}
+class EmailService { ... }  // nueva implementacion (correcta)
+module.exports = new EmailService();
+// ... 80 lineas de codigo antiguo sin borrar ...
+class EmailService { ... }  // <- causa el SyntaxError
+\end{lstlisting}
+Se elimin\'o el bloque inferior. El archivo qued\'o con una \'unica
+definici\'on de la clase.
+
+\textbf{Archivo:} \code{backend/src/services/emailService.js}
+\end{tecnicobox}
+
+% ============================================================================
+\section{Reescritura del servicio de correo}
+% ============================================================================
+
+\begin{pantallabox}
+\textbf{Ruta:} Flujo de \textbf{Registro} $\to$ pantalla de verificaci\'on
+de c\'odigo por correo / flujo de \textbf{Recuperar contrase\~na}.\\[4pt]
+Mostrar que al registrarse un usuario nuevo, llega el correo de
+verificaci\'on. Si se tiene correo de prueba disponible, mostrar la
+bandeja de entrada con el correo de Nexor.
+\end{pantallabox}
+
+\begin{vozbox}
+``El sistema tiene dos flujos que dependen del env\'io de correos:
+el registro con verificaci\'on de cuenta y la recuperaci\'on de contrase\~na.
+
+El servicio original usaba \textbf{nodemailer} que se conecta al servidor
+de correo por el protocolo SMTP, en los puertos 465 o 587.
+Railway bloquea esos puertos en sus servicios para evitar el uso de sus
+servidores para enviar spam, por lo que nodemailer fallaba con un error
+de conexi\'on rechazada.
+
+La soluci\'on fue reemplazarlo por la API HTTP de \textbf{Resend}. En
+lugar de una conexi\'on SMTP directa, se hace una petici\'on HTTP POST al
+endpoint de Resend por el puerto 443, que es el puerto de HTTPS y nunca
+est\'a bloqueado. Resend se encarga de entregar el correo.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Comparativa:}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{3.5cm}p{4.5cm}p{4.5cm}}
+\toprule
+ & \textbf{nodemailer (antes)} & \textbf{Resend HTTP (ahora)} \\
+\midrule
+Puerto & 465 / 587 (bloqueado) & 443 (HTTPS, abierto) \\
+Autenticaci\'on & Usuario+contrase\~na SMTP & Clave API Bearer token \\
+Dependencias & nodemailer & solo axios (ya instalado) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La funci\'on interna \code{sendEmail} hace un \code{axios.post}:
+\begin{lstlisting}
+async function sendEmail({ to, subject, html }) {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) throw new Error('RESEND_API_KEY no configurado');
+    await axios.post(
+        'https://api.resend.com/emails',
+        { from: `"Nexor" <${FROM_ADDRESS}>`,
+          to: [to], subject, html },
+        { headers: { Authorization: `Bearer ${apiKey}` },
+          timeout: 10000 }
+    );
+}
+\end{lstlisting}
+
+Variable de entorno necesaria en Railway:
+\code{RESEND\_API\_KEY = re\_xxxxxxxxxxxxxxxx}
+
+\textbf{Archivo:} \code{backend/src/services/emailService.js}
+\end{tecnicobox}
+
+% ============================================================================
+\section{Despliegue en producci\'on -- Railway}
+% ============================================================================
+
+\subsection{D\'onde se encuentra}
+
+\begin{pantallabox}
+\textbf{Ruta:} \url{https://railway.app} $\to$ proyecto \textbf{Nexor}.\\[4pt]
+Mostrar el dashboard de Railway con los tres servicios:
+\begin{itemize}[noitemsep]
+  \item \textbf{nexorback} -- backend Node.js
+  \item \textbf{nexorfront} -- frontend React
+  \item \textbf{MySQL} -- base de datos gestionada por Railway
+\end{itemize}
+Mostrar brevemente la pesta\~na \textbf{Variables} de \code{nexorback}
+con las variables de entorno configuradas (ocultar valores sensibles).
+Mostrar la URL p\'ublica de cada servicio.
+\end{pantallabox}
+
+\begin{vozbox}
+``Para el despliegue se utilizaron cuatro configuraciones distintas que
+fueron necesarias para que los tres servicios funcionaran en conjunto.
+
+Primero, la detecci\'on de la base de datos: Railway proporciona la
+URL completa de conexi\'on en una sola variable llamada \code{MYSQL\_URL}.
+El c\'odigo detecta si esa variable existe y la usa autom\'aticamente,
+o si no, usa las variables individuales del entorno local.
+
+Segundo, CORS: el navegador bloquea las peticiones entre dominios distintos
+a menos que el servidor lo permita expl\'icitamente. Se configur\'o el
+backend para aceptar solo peticiones desde el dominio del frontend en
+producci\'on.
+
+Tercero, el script de inicio del frontend: Railway necesita un comando
+\code{start} en el \code{package.json}. Se agreg\'o \code{vite preview}
+con el puerto din\'amico que Railway asigna autom\'aticamente.
+
+Y cuarto, las URLs del API: los catorce archivos de servicio del frontend
+ten\'ian la URL del backend fija apuntando a localhost. Se reemplazaron
+para leer la URL desde una variable de entorno de Vite.''
+\end{vozbox}
+
+\begin{tecnicobox}
+\textbf{Cuatro ajustes de configuraci\'on:}
+
+\medskip
+\textbf{1. Base de datos adaptativa} (\code{database.js}):
+\begin{lstlisting}
+if (process.env.MYSQL_URL) {
+    pool = mysql2.createPool({ uri: process.env.MYSQL_URL });
+} else {
+    pool = mysql2.createPool({
+        host: process.env.DB_HOST,
+        user: process.env.DB_USER,
+        // ...
+    });
+}
+\end{lstlisting}
+
+\textbf{2. CORS din\'amico} (\code{app.js}):
+\begin{lstlisting}
+app.use(cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    credentials: true,
+}));
+\end{lstlisting}
+
+\textbf{3. Script de inicio del frontend} (\code{package.json}):
+\begin{lstlisting}[language={}]
+"start": "vite preview --port ${PORT:-4173} --host"
+\end{lstlisting}
+
+\textbf{4. URL din\'amica en los 14 servicios del frontend}:
+\begin{lstlisting}
+// Antes:
+const API_BASE_URL = 'http://localhost:3000/api/v1';
+// Despues:
+const API_BASE_URL = import.meta.env.VITE_API_URL
+                  || 'http://localhost:3000/api/v1';
+\end{lstlisting}
+
+\textbf{Variables en Railway (nexorback):}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{4cm}p{7.5cm}}
+\toprule
+\textbf{Variable} & \textbf{Valor} \\
+\midrule
+\code{FRONTEND\_URL} & \texttt{https://nexorfront-production.up.railway.app} \\
+\code{RESEND\_API\_KEY} & \texttt{re\_...} (obtenida en resend.com) \\
+\code{JWT\_SECRET} & cadena aleatoria larga para firmar los tokens \\
+\code{MYSQL\_URL} & generada autom\'aticamente por Railway \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{tecnicobox}
+
+% ============================================================================
+\section{Cierre del video}
+% ============================================================================
+
+\begin{vozbox}
+``En resumen, en el Punto~1 se implementaron \textbf{cinco mejoras
+funcionales}: b\'usqueda y filtros en el Kanban, exportaci\'on a CSV,
+actualizaci\'on autom\'atica de notificaciones, indicador de fortaleza
+de contrase\~na y bloqueo de fechas pasadas en reuniones.
+
+Se corrigieron \textbf{tres errores}: el modal que se cerraba sin mostrar
+error, las etiquetas invisibles en el formulario de autenticaci\'on, y
+el crash del servidor por clase duplicada.
+
+Se reescribi\'o el \textbf{servicio de correo} de nodemailer a la API HTTP
+de Resend para que funcione en Railway.
+
+Y se realiz\'o la \textbf{configuraci\'on completa del despliegue} con
+CORS, variables de entorno, script de inicio y URLs din\'amicas.
+
+El sistema est\'a funcionando en producci\'on en:
+\texttt{nexorfront-production.up.railway.app}''
+\end{vozbox}
+
+\begin{pantallabox}
+Mostrar la p\'agina principal del sistema en producci\'on.\\
+Terminar con el logo de Nexor en pantalla.
+\end{pantallabox}
+
+% ============================================================================
+\section*{Resumen de secciones del video}
+% ============================================================================
+\addcontentsline{toc}{section}{Resumen de secciones del video}
+
+\begin{table}[H]
+\centering
+\caption{Secciones del video con rutas de demostraci\'on}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|c|X|X|}
+\hline
+\rowcolor{nexordark}
+\textcolor{white}{\textbf{\#}} &
+\textcolor{white}{\textbf{Tema}} &
+\textcolor{white}{\textbf{D\'onde mostrar en la p\'agina}} \\
+\hline
+\rowcolor{rowalt}
+1 & B\'usqueda y filtros Kanban &
+  Tareas del proyecto (barra superior del tablero) \\
+\hline
+2 & Exportaci\'on CSV &
+  Tareas del proyecto (bot\'on ``Exportar CSV'' extremo derecho) \\
+\hline
+\rowcolor{rowalt}
+3 & Polling de notificaciones &
+  Campana en la barra de navegaci\'on superior \\
+\hline
+4 & Indicador de contrase\~na &
+  P\'agina de Registro (/register), campo contrase\~na \\
+\hline
+\rowcolor{rowalt}
+5 & Bloqueo de fechas &
+  Reuniones $\to$ Nueva reuni\'on $\to$ selector de fecha \\
+\hline
+6 & Modal con errores &
+  Reuniones $\to$ Nueva reuni\'on $\to$ dejar campo vac\'io \\
+\hline
+\rowcolor{rowalt}
+7 & Etiquetas visibles &
+  P\'agina de Login o Registro \\
+\hline
+8 & Clase duplicada (fix) &
+  Logs de Railway (nexorback) \\
+\hline
+\rowcolor{rowalt}
+9 & Servicio de correo &
+  Registro $\to$ verificaci\'on de c\'odigo por correo \\
+\hline
+10 & Despliegue Railway &
+  Dashboard de Railway (3 servicios activos) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\end{document}

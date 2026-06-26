@@ -1,0 +1,18 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción}{2}{section.1}%
+\contentsline {section}{\numberline {2}Mejoras Funcionales Implementadas}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Búsqueda y filtros en el tablero Kanban}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Exportación de tareas a CSV}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Actualización automática del contador de notificaciones}{2}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Indicador de fortaleza de contraseña en el registro}{3}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Bloqueo de fechas pasadas en el selector de reuniones}{3}{subsection.2.5}%
+\contentsline {section}{\numberline {3}Correcciones de Errores}{3}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Error silencioso en la validación del modal de reuniones}{3}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Etiquetas de formularios invisibles}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Declaración duplicada en el servicio de correo}{4}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Despliegue en Producción (Railway)}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Adaptación de variables de entorno y configuración de base de datos}{4}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Configuración de CORS y hosts permitidos}{4}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}URLs del API en el frontend}{4}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Migración del servicio de correo a Resend}{4}{subsection.4.4}%
+\contentsline {section}{\numberline {5}Cronograma de Actividades}{5}{section.5}%

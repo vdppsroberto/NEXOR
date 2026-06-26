@@ -1,0 +1,555 @@
+\documentclass[12pt,a4paper]{article}
+
+%% -- Codificacion y lenguaje -------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+
+%% -- Diseno de pagina --------------------------------------------------------
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+
+%% -- Graficos y color --------------------------------------------------------
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\definecolor{nexordark}{RGB}{40,50,65}
+\definecolor{nexorgray}{RGB}{95,108,120}
+\definecolor{rowgray}{RGB}{245,246,248}
+
+%% -- Tablas ------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+
+%% -- Encabezado/pie de pagina ------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{nexorgray}Nexor -- Informe T\'ecnico}
+\fancyhead[R]{\small\color{nexorgray}Punto~1: Mejoras e Implementaciones}
+\fancyfoot[C]{\small\thepage}
+
+%% -- Titulos de seccion ------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}
+  {\large\bfseries\color{nexordark}}{\thesection.}{0.5em}{}
+  [\color{nexordark}\titlerule]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{nexordark}}{\thesubsection}{0.5em}{}
+
+%% -- Listas ------------------------------------------------------------------
+\usepackage{enumitem}
+\setlist[itemize]{noitemsep,topsep=4pt}
+
+%% -- Hipervinculo (portada y referencias) ------------------------------------
+\usepackage[hidelinks]{hyperref}
+
+%% -- Codigo fuente -----------------------------------------------------------
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{rowgray},
+  rulecolor=\color{nexorgray},
+}
+
+%% -- Captions ----------------------------------------------------------------
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+% =============================================================================
+\begin{document}
+\thispagestyle{empty}
+
+% =============================================================================
+%  PORTADA
+% =============================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+
+  \includegraphics[width=0.42\textwidth]{nexor_logo.png}
+
+  \vspace{1.8cm}
+  {\LARGE\bfseries\color{nexordark}Sistema de Gesti\'on de Proyectos \textit{Nexor}}
+
+  \vspace{0.6cm}
+  \textcolor{nexorgray}{\rule{0.6\textwidth}{1pt}}
+
+  \vspace{0.6cm}
+  {\large\bfseries Informe T\'ecnico}\\[0.3cm]
+  {\large Punto~1: Mejoras e Implementaciones}
+
+  \vspace{0.6cm}
+  \textcolor{nexorgray}{\rule{0.6\textwidth}{1pt}}
+
+  \vfill
+
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Integrante:}  & Roberto Emmanuel Mart\'inez Res\'endiz \\[5pt]
+    \textbf{Asignatura:}  & Desarrollo de Tecnolog\'ias con Ayuda de IA \\[5pt]
+    \textbf{Docente:}     & M.C. Ang\'elica Gardu\~no Bustamante \\[5pt]
+    \textbf{Proyecto:}    & Nexor -- Sistema de Gesti\'on de Proyectos \\[5pt]
+    \textbf{Versi\'on:}   & 1.0 \\[5pt]
+    \textbf{Fecha:}       & Mayo 2026 \\
+  \end{tabular}
+
+  \vspace{1.5cm}
+\end{titlepage}
+
+% =============================================================================
+\tableofcontents
+\newpage
+
+% =============================================================================
+\section{Introducci\'on}
+% =============================================================================
+
+El presente informe documenta las mejoras funcionales, correcciones de errores y
+adaptaciones para el despliegue en producci\'on realizadas sobre \textbf{Nexor},
+un sistema web de gesti\'on de proyectos.
+El trabajo cubre el \textbf{Punto~1} del plan de desarrollo, que contempla
+cinco mejoras en la experiencia de usuario, tres correcciones de errores y la
+configuraci\'on completa del entorno productivo en Railway.
+
+\medskip
+\noindent El sistema est\'a construido con:
+\begin{itemize}
+  \item \textbf{Backend:} Node.js + Express~5.x, MySQL, JWT, bcrypt, multer, axios.
+  \item \textbf{Frontend:} React~18 + Vite~7, Ant Design~v5, Recharts, \texttt{@dnd-kit}.
+  \item \textbf{Producci\'on:} Railway (frontend, backend y MySQL como servicios separados).
+\end{itemize}
+
+% =============================================================================
+\section{Mejoras Funcionales Implementadas}
+% =============================================================================
+
+\subsection{B\'usqueda y filtros en el tablero Kanban}
+
+\textbf{Problema.}
+El tablero de tareas tipo Kanban no ofrec\'ia ning\'un mecanismo de b\'usqueda
+o filtrado. Con muchas tareas, localizar una en espec\'ifico era lento.
+
+\textbf{Implementaci\'on.}
+Se agreg\'o una barra de b\'usqueda y tres filtros en las vistas de
+\textit{Administrador} y \textit{SuperAdministrador}:
+\begin{itemize}
+  \item B\'usqueda por nombre de tarea en tiempo real.
+  \item Filtro por prioridad: Alta, Media o Baja.
+  \item Filtro por colaborador asignado.
+\end{itemize}
+Los resultados se reflejan de inmediato sin recargar la p\'agina.
+Se modificaron los archivos \texttt{AdminTasksContent.jsx} de ambas vistas.
+
+% -----------------------------------------------------------------------------
+\subsection{Exportaci\'on de tareas a CSV}
+
+\textbf{Problema.}
+No exist\'ia forma de extraer el listado de tareas fuera del sistema para
+an\'alisis externo.
+
+\textbf{Implementaci\'on.}
+Se a\~nadi\'o un bot\'on \textit{Exportar CSV} en el tablero Kanban. Al pulsarlo:
+\begin{itemize}
+  \item Se genera un archivo CSV con las tareas actualmente visibles
+        (respetando los filtros activos).
+  \item Las columnas incluyen: nombre, estado, prioridad, responsable y fecha
+        de vencimiento.
+  \item El archivo incluye BOM UTF-8 para compatibilidad con Microsoft Excel.
+  \item El nombre del archivo es din\'amico:
+        \texttt{tareas\_[proyecto]\_[fecha].csv}.
+\end{itemize}
+La generaci\'on es del lado del cliente mediante \texttt{Blob} y
+\texttt{URL.createObjectURL}, sin peticiones adicionales al servidor.
+
+% -----------------------------------------------------------------------------
+\subsection{Actualizaci\'on autom\'atica del contador de notificaciones}
+
+\textbf{Problema.}
+El n\'umero de notificaciones no le\'idas solo se actualizaba al recargar la
+p\'agina, por lo que el usuario no ve\'ia avisos nuevos en tiempo real.
+
+\textbf{Implementaci\'on.}
+Se implement\'o un intervalo de \textbf{60~segundos} en el componente
+\texttt{Notifications.jsx} usando \texttt{setInterval}.
+Cada minuto se consulta la cantidad de notificaciones no le\'idas de forma
+silenciosa. El intervalo se limpia correctamente al desmontar el componente
+(\texttt{clearInterval}) para evitar fugas de memoria.
+
+% -----------------------------------------------------------------------------
+\subsection{Indicador de fortaleza de contrase\~na en el registro}
+
+\textbf{Problema.}
+El formulario de registro no gu\'iaba al usuario sobre la seguridad de su
+contrase\~na, lo que pod\'ia resultar en contrase\~nas d\'ebiles.
+
+\textbf{Implementaci\'on.}
+Se agreg\'o un indicador visual en \texttt{RegisterPage.jsx}.
+Mientras el usuario escribe, una barra de progreso de Ant Design muestra la
+fortaleza de la contrase\~na:
+
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+\textbf{Nivel} & \textbf{Etiqueta} & \textbf{Color} \\
+\midrule
+0--1 & D\'ebil   & Rojo    \\
+2--3 & Regular & Naranja \\
+4--5 & Fuerte  & Verde   \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Los criterios evaluados son: longitud m\'inima de 8~caracteres,
+presencia de letras may\'usculas, min\'usculas, n\'umeros y caracteres especiales.
+
+% -----------------------------------------------------------------------------
+\subsection{Bloqueo de fechas pasadas en el selector de reuniones}
+
+\textbf{Problema.}
+Era posible crear reuniones en fechas u horas ya transcurridas, lo que generaba
+registros inv\'alidos.
+
+\textbf{Implementaci\'on.}
+En los formularios de reuniones de ambas vistas, el componente
+\texttt{RangePicker} de Ant Design fue configurado con:
+\begin{itemize}
+  \item \texttt{disabledDate}: bloquea cualquier fecha anterior al d\'ia actual.
+  \item \texttt{disabledTime}: si se selecciona el d\'ia de hoy, deshabilita
+        las horas y minutos ya transcurridos.
+\end{itemize}
+Se modificaron los archivos \texttt{MeetingsContent.jsx} de ambas vistas.
+
+% -----------------------------------------------------------------------------
+\subsection{C\'alculo autom\'atico de riesgo por fechas (5.3)}
+
+\textbf{Objetivo.}
+El sistema debe calcular autom\'aticamente el nivel de riesgo de cada proyecto
+en funci\'on de las fechas de vencimiento de sus tareas, sin que el administrador
+lo ingrese manualmente.
+
+\textbf{Funcionalidad planeada.}
+\begin{itemize}
+  \item Endpoint \texttt{POST /projects/:id/recalculate-risk} que analiza las
+        tareas del proyecto y determina el nivel de riesgo (Bajo, Medio, Alto,
+        Cr\'itico) bas\'andose en el porcentaje de tareas vencidas o pr\'oximas
+        a vencer.
+  \item El c\'alculo tambi\'en se ejecuta de forma autom\'atica mediante
+        \texttt{node-cron} cada 24~horas.
+  \item El resultado se almacena en la tabla \texttt{Proyectos} y se refleja
+        en el dashboard sin intervenci\'on del usuario.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Gesti\'on de Documentos: estados y estad\'isticas (5.5)}
+
+\textbf{Objetivo.}
+Mejorar el m\'odulo de documentos para soportar estados de firma y exponer
+estad\'isticas de documentos por proyecto.
+
+\textbf{Funcionalidad planeada.}
+\begin{itemize}
+  \item Agregar el estado \textit{firmado\,/\,no~firmado} a cada documento,
+        gestionado desde la tabla \texttt{Firmas\_Digitales}.
+  \item Eliminar el l\'imite actual de documentos por proyecto.
+  \item Endpoint de estad\'isticas que devuelve el conteo de documentos
+        firmados, pendientes y el tama\~no total almacenado por proyecto.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\subsection{Automatizaciones del sistema (5.6)}
+
+\textbf{Objetivo.}
+Ampliar el servicio de notificaciones para cubrir eventos recurrentes y
+documentos pendientes de firma.
+
+\textbf{Funcionalidad planeada.}
+\begin{itemize}
+  \item \textbf{Recordatorios de reuniones:} notificaci\'on y correo a los
+        participantes 30~minutos antes del inicio de cada reuni\'on agendada.
+  \item \textbf{Documentos pendientes de firma:} notificaci\'on diaria a los
+        usuarios con documentos asignados sin firmar.
+  \item \textbf{Tareas vencidas:} alerta autom\'atica al responsable cuando
+        una tarea supera su fecha l\'imite sin completarse.
+\end{itemize}
+
+% =============================================================================
+\section{Correcciones de Errores}
+% =============================================================================
+
+\subsection{Error silencioso en la validaci\'on del modal de reuniones}
+
+\textbf{Causa.}
+\texttt{form.validateFields()} de Ant Design lanza un objeto de error con la
+propiedad \texttt{errorFields}, no \texttt{message}. Al estar dentro de un
+\'unico bloque \texttt{try/catch} gen\'erico, el error era capturado pero no
+manejado, por lo que el modal se cerraba sin mostrar ning\'un aviso al usuario.
+
+\textbf{Correcci\'on.}
+Se separaron los bloques \texttt{try/catch}: uno para la validaci\'on del
+formulario y otro para la petici\'on de red, permitiendo distinguir y manejar
+ambos tipos de error de forma independiente.
+
+% -----------------------------------------------------------------------------
+\subsection{Etiquetas de formularios invisibles}
+
+\textbf{Causa.}
+El archivo \texttt{index.css} defin\'ia el color de texto global como
+\texttt{rgba(255,255,255,0.87)} (blanco), y \texttt{Auth.css} aplicaba
+\texttt{color: white} a los \texttt{label} de los formularios. En fondos claros,
+las etiquetas resultaban invisibles.
+
+\textbf{Correcci\'on.}
+Se ajustaron las reglas CSS en ambos archivos para que los textos de etiqueta
+tuvieran contraste adecuado sobre fondo claro.
+
+% -----------------------------------------------------------------------------
+\subsection{Declaraci\'on duplicada en el servicio de correo}
+
+\textbf{Causa.}
+Al reescribir \texttt{emailService.js} para usar la API de Resend, el reemplazo
+parcial conserv\'o el c\'odigo original de nodemailer al final del archivo,
+resultando en dos declaraciones \texttt{class EmailService} dentro del mismo
+m\'odulo. Node.js lanzaba al arrancar:
+
+\begin{lstlisting}
+Uncaught Exception: Identifier 'EmailService' has already been declared
+\end{lstlisting}
+
+\textbf{Correcci\'on.}
+Se elimin\'o el bloque duplicado.
+El archivo qued\'o con una \'unica implementaci\'on basada en la API HTTP de Resend.
+
+% =============================================================================
+\section{Despliegue en Producci\'on (Railway)}
+% =============================================================================
+
+\subsection{Variables de entorno y configuraci\'on de base de datos}
+
+Railway provee las credenciales de MySQL con nombres distintos a los usados en
+desarrollo local (\texttt{MYSQL\_URL}, \texttt{MYSQLHOST}, etc.).
+Se realizaron los siguientes ajustes:
+
+\begin{itemize}
+  \item \textbf{\texttt{database.js}:} El pool de conexiones detecta si existe
+        \texttt{MYSQL\_URL} y lo usa directamente; de lo contrario, usa las
+        variables individuales (\texttt{DB\_HOST}, \texttt{DB\_USER}, etc.).
+  \item \textbf{\texttt{config.js}:} La validaci\'on al arranque acepta cualquiera
+        de las dos formas de configurar la base de datos, evitando que el proceso
+        termine con error al iniciar en Railway.
+\end{itemize}
+
+\subsection{CORS y hosts permitidos}
+
+\begin{itemize}
+  \item \textbf{CORS en \texttt{app.js}:} Se corrigi\'o de \texttt{cors()} sin
+        opciones a \texttt{cors(corsOptions)}, para que la cabecera
+        \texttt{Access-Control-Allow-Origin} respete la variable
+        \texttt{FRONTEND\_URL}.
+  \item \textbf{Vite (\texttt{vite.config.js}):} Se a\~nadi\'o \texttt{allowedHosts}
+        con el dominio de Railway para eliminar el bloqueo
+        \textit{``This host is not allowed''}.
+  \item \textbf{\texttt{package.json} del frontend:} Se a\~nadi\'o el script
+        \texttt{start} requerido por Railway:\\
+        \texttt{vite preview --port \$\{PORT:-4173\} --host}.
+\end{itemize}
+
+\subsection{URLs del API en el frontend}
+
+Los 14 archivos de servicios del frontend ten\'ian la URL del backend
+hardcodeada como \texttt{http://localhost:3000/api/v1}.
+Se reemplaz\'o en todos por:
+
+\begin{lstlisting}
+const API_BASE_URL = import.meta.env.VITE_API_URL
+                  || 'http://localhost:3000/api/v1';
+\end{lstlisting}
+
+La variable \texttt{VITE\_API\_URL} se configur\'o en Railway apuntando al
+backend de producci\'on.
+
+\subsection{Migraci\'on del servicio de correo a Resend}
+
+\textbf{Problema.}
+Railway bloquea los puertos SMTP de salida 465 y~587.
+El servicio de correo usaba nodemailer con SMTP, causando
+\texttt{ETIMEDOUT} al intentar enviar cualquier correo.
+
+\textbf{Soluci\'on.}
+Se reescribi\'o \texttt{emailService.js} para usar la
+\textbf{API HTTP de Resend} mediante \texttt{axios}.
+Railway permite conexiones HTTPS salientes (puerto~443), por lo que esta
+integraci\'on funciona sin restricciones.
+
+Los tres m\'etodos del servicio mantuvieron las mismas firmas:
+\begin{itemize}
+  \item \texttt{sendVerificationEmail(email, nombre, codigo)}
+  \item \texttt{sendPasswordResetEmail(email, nombre, codigo)}
+  \item \texttt{sendGenericNotificationEmail(email, nombre, mensaje, enlaceAccion)}
+\end{itemize}
+
+La \'unica variable de entorno adicional requerida es \texttt{RESEND\_API\_KEY},
+obtenida desde \href{https://resend.com}{resend.com}.
+
+% =============================================================================
+\section{Limitaciones}
+% =============================================================================
+
+Durante el desarrollo del Punto~1 se identificaron las siguientes limitaciones:
+
+\begin{itemize}
+  \item \textbf{Tiempo de desarrollo reducido.}
+        Todo el trabajo se realiz\'o en un solo d\'ia (05/05/2026), lo que
+        impidi\'o ejecutar ciclos de prueba exhaustivos antes del despliegue.
+
+  \item \textbf{Dependencia de Railway.}
+        El sistema est\'a acoplado a la infraestructura de Railway. Cualquier
+        interrupci\'on del servicio o cambio en su pol\'itica de red afecta
+        directamente a Nexor.
+
+  \item \textbf{Restricci\'on SMTP en Railway.}
+        Railway bloquea los puertos 465 y~587, lo que oblig\'o a migrar el
+        servicio de correo a la API HTTP de Resend. En el plan gratuito, el
+        env\'io est\'a limitado al email registrado en la cuenta de Resend;
+        para enviar a cualquier destinatario se requiere un dominio verificado.
+
+  \item \textbf{Sensibilidad a may\'usculas en MySQL sobre Linux.}
+        El dump SQL generado en Windows usaba nombres de tabla en min\'usculas,
+        mientras el backend los referenciba en PascalCase. En Railway (Linux)
+        esto provoc\'o errores que requirieron renombrar las tablas manualmente.
+
+  \item \textbf{Sin sistema de migraciones de base de datos.}
+        Los cambios al esquema se aplican de forma manual, aumentando el riesgo
+        de inconsistencias entre el entorno local y el de producci\'on.
+
+  \item \textbf{Funcionalidades pendientes.}
+        Las subsecciones~5.3 (riesgo autom\'atico), 5.5 (documentos) y~5.6
+        (automatizaciones) est\'an dise\~nadas pero a\'un no implementadas
+        por restricci\'on de tiempo.
+\end{itemize}
+
+% =============================================================================
+\section{Resultados Esperados}
+% =============================================================================
+
+Una vez completadas todas las funcionalidades del Punto~1, se espera que Nexor:
+
+\begin{itemize}
+  \item Permita localizar y filtrar tareas en el tablero Kanban de forma
+        inmediata, reduciendo el tiempo de b\'usqueda manual.
+  \item Genere reportes CSV descargables que faciliten el seguimiento fuera
+        de la plataforma.
+  \item Mantenga informados a los usuarios en tiempo real mediante
+        notificaciones autom\'aticas sin recargar la p\'agina.
+  \item Oriente a los nuevos usuarios hacia el uso de contrase\~nas seguras
+        desde el registro.
+  \item Evite la creaci\'on de reuniones en fechas inv\'alidas, mejorando la
+        integridad de los datos.
+  \item Opere de forma estable en Railway con CORS, variables de entorno y
+        env\'io de correos correctamente configurados.
+  \item Calcule y actualice el nivel de riesgo de los proyectos de forma
+        autom\'atica, sin intervenci\'on del administrador.
+\end{itemize}
+
+% =============================================================================
+\section{Cronograma de Actividades}
+% =============================================================================
+
+\begin{table}[h!]
+\centering
+\caption{Cronograma de actividades -- Punto~1}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|X|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|}
+\hline
+\rowcolor{nexordark}
+\textcolor{white}{\textbf{Actividad}} &
+\textcolor{white}{\textbf{05/05/2026}} &
+\textcolor{white}{\textbf{06/05/2026}} \\
+\hline
+\rowcolor{rowgray}
+\multicolumn{3}{|l|}{\textit{Mejoras funcionales}} \\
+\hline
+B\'usqueda y filtros Kanban &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\rowcolor{rowgray}
+Exportaci\'on de tareas a CSV &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+Actualizaci\'on autom\'atica de notificaciones &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\rowcolor{rowgray}
+Indicador de fortaleza de contrase\~na &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+Bloqueo de fechas pasadas en reuniones &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\rowcolor{rowgray}
+\multicolumn{3}{|l|}{\textit{Correcciones de errores}} \\
+\hline
+Error silencioso en modal de reuniones &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\rowcolor{rowgray}
+Etiquetas de formularios invisibles (CSS) &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+Clase duplicada en \texttt{emailService.js} &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\rowcolor{rowgray}
+\multicolumn{3}{|l|}{\textit{Despliegue en Railway}} \\
+\hline
+Variables de entorno y config.\ de base de datos &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\rowcolor{rowgray}
+CORS y hosts permitidos en Vite &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+URLs del API en 14 servicios del frontend &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\rowcolor{rowgray}
+Migraci\'on SMTP\,$\rightarrow$\,Resend (HTTP) &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} & \\
+\hline
+\multicolumn{3}{|l|}{\textit{Pruebas en producci\'on}} \\
+\hline
+\rowcolor{rowgray}
+Verificaci\'on de flujos en Railway & &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} \\
+\hline
+Correcci\'on de clase duplicada (deploy) & &
+  \cellcolor{nexordark!75}\textcolor{white}{\textbf{\checkmark}} \\
+\hline
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Conclusi\'on}
+% =============================================================================
+
+El Punto~1 del proyecto Nexor cubri\'o un conjunto significativo de mejoras
+en la experiencia de usuario y en la estabilidad del sistema en producci\'on.
+Las cinco mejoras funcionales abordan necesidades concretas de los usuarios
+(b\'usqueda, exportaci\'on, notificaciones, seguridad y validaci\'on de fechas),
+mientras que las tres correcciones de errores garantizan un comportamiento
+predecible de la plataforma.
+
+El proceso de despliegue en Railway expuso limitaciones de infraestructura ---
+principalmente el bloqueo de SMTP --- que fueron resueltas migrando el servicio
+de correo a la API HTTP de Resend, demostrando la capacidad de adaptar el
+sistema a restricciones del entorno productivo.
+
+Las funcionalidades planeadas (c\'alculo autom\'atico de riesgo, gesti\'on
+avanzada de documentos y automatizaciones) quedan documentadas y dise\~nadas
+para su implementaci\'on en la siguiente iteraci\'on del proyecto, contando
+ya con la base t\'ecnica y el entorno productivo estable sobre el cual
+construirlas.
+
+\end{document}

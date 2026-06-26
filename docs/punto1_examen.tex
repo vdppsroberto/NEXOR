@@ -1,0 +1,1507 @@
+\documentclass[12pt,a4paper]{article}
+
+%% Codificacion y lenguaje
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+
+%% Diseno de pagina
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+
+%% Graficos y color
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\definecolor{nexordark}{RGB}{40,50,65}
+\definecolor{nexorgray}{RGB}{95,108,120}
+\definecolor{codegreen}{RGB}{0,128,0}
+\definecolor{codegray}{RGB}{100,100,100}
+\definecolor{codebg}{RGB}{248,248,250}
+\definecolor{rowalt}{RGB}{245,246,248}
+\definecolor{inlineboxbg}{RGB}{240,242,248}
+
+%% Tablas
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{float}
+\usepackage{multirow}
+
+%% Cajas de notas
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{notacaja}[1][]{
+  colback=inlineboxbg, colframe=nexordark,
+  fonttitle=\bfseries, title=#1,
+  breakable, left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{warningcaja}[1][]{
+  colback=yellow!8, colframe=orange!70!black,
+  fonttitle=\bfseries, title=#1,
+  breakable, left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{codencaja}{
+  colback=codebg, colframe=nexorgray!60,
+  breakable, left=4pt, right=4pt, top=2pt, bottom=2pt
+}
+
+%% Encabezado y pie de pagina
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{nexorgray}Nexor -- Documentaci\'on T\'ecnica Detallada}
+\fancyhead[R]{\small\color{nexorgray}Punto~1}
+\fancyfoot[C]{\small\thepage}
+
+%% Titulos de seccion
+\usepackage{titlesec}
+\titleformat{\section}
+  {\large\bfseries\color{nexordark}}{\thesection.}{0.6em}{}
+  [\color{nexordark}\titlerule]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{nexordark}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\small\bfseries\color{nexorgray}}{\thesubsubsection}{0.4em}{}
+
+%% Listas
+\usepackage{enumitem}
+\setlist[itemize]{topsep=3pt,itemsep=2pt}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt}
+
+%% Hipervinculo
+\usepackage[hidelinks]{hyperref}
+
+%% Codigo fuente
+\usepackage{listings}
+
+\lstdefinestyle{js}{
+  language=JavaScript,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{orange!80!black},
+  numberstyle=\tiny\color{codegray},
+  numbers=left,
+  numbersep=8pt,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{nexorgray!50},
+  backgroundcolor=\color{codebg},
+  captionpos=b,
+  tabsize=2,
+  showstringspaces=false,
+  morekeywords={const,let,async,await,import,export,from,of,require,module,class,
+                new,return,throw,try,catch,finally,if,else,for,while,function,
+                useState,useEffect,setInterval,clearInterval,true,false,null,
+                undefined}
+}
+\lstset{style=js}
+
+\lstdefinestyle{bash}{
+  language=bash,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{codegreen},
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{codebg},
+  rulecolor=\color{nexorgray!50},
+  numbers=none,
+}
+
+%% Captions
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+% Comando para texto en caja inline
+\newcommand{\code}[1]{\colorbox{codebg}{\texttt{\small #1}}}
+
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+%  PORTADA
+% ============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{1.5cm}
+
+  \includegraphics[width=0.40\textwidth]{nexor_logo.png}
+
+  \vspace{1.6cm}
+  {\LARGE\bfseries\color{nexordark}Sistema de Gesti\'on de Proyectos \textit{Nexor}}
+
+  \vspace{0.5cm}
+  \textcolor{nexorgray}{\rule{0.65\textwidth}{1pt}}
+  \vspace{0.4cm}
+
+  {\large\bfseries Documentaci\'on T\'ecnica Detallada}\\[0.25cm]
+  {\large Punto~1: Implementaci\'on, Correcciones y Despliegue}
+
+  \vspace{0.4cm}
+  \textcolor{nexorgray}{\rule{0.65\textwidth}{1pt}}
+
+  \vspace{0.5cm}
+  {\normalsize\itshape
+    Este documento explica con detalle total el c\'omo, el por qu\'e y el para
+    qu\'e de cada cambio realizado en el sistema Nexor durante el Punto~1, de
+    forma que cualquier persona con conocimientos b\'asicos de programaci\'on
+    web pueda comprender completamente lo que se hizo.
+  }
+
+  \vfill
+
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Integrante:}  & Roberto Emmanuel Mart\'inez Res\'endiz \\[6pt]
+    \textbf{Asignatura:}  & Metodolog\'ia de proyectos \\[6pt]
+    \textbf{Docente:}     & M.C.~Ang\'elica Gardu\~no Bustamante \\[6pt]
+    \textbf{Proyecto:}    & Nexor -- Sistema de Gesti\'on de Proyectos \\[6pt]
+    \textbf{Fecha:}       & Mayo 2026 \\
+  \end{tabular}
+
+  \vspace{1.5cm}
+\end{titlepage}
+
+% ============================================================================
+%  INDICE
+% ============================================================================
+\clearpage
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+
+% ============================================================================
+\section{Introducci\'on al sistema Nexor}
+% ============================================================================
+
+Nexor es una aplicaci\'on web para la gesti\'on de proyectos empresariales.
+Permite a los usuarios crear proyectos, asignar tareas, gestionar reuniones,
+subir documentos y recibir notificaciones, todo en un entorno basado en roles.
+
+\subsection{Tecnolog\'ias utilizadas}
+
+\begin{tabular}{@{}p{3cm}p{11cm}@{}}
+\toprule
+\textbf{Capa} & \textbf{Tecnolog\'ia y funci\'on} \\
+\midrule
+Backend  & \textbf{Node.js} (entorno de ejecuci\'on JavaScript en el servidor) +
+           \textbf{Express~5.x} (framework HTTP que define las rutas y maneja
+           peticiones/respuestas) \\[4pt]
+Base de datos & \textbf{MySQL} (base de datos relacional) con el driver
+               \textbf{mysql2} para ejecutar consultas SQL desde Node.js \\[4pt]
+Autenticaci\'on & \textbf{JWT} (JSON Web Tokens) --- tokens firmados que el
+                  servidor emite al hacer login y que el cliente env\'ia en cada
+                  petici\'on para demostrar su identidad \\[4pt]
+Frontend & \textbf{React~18} (biblioteca para construir interfaces de usuario
+           con componentes reutilizables) + \textbf{Vite~7} (empaquetador
+           ultrarrápido que compila el proyecto) \\[4pt]
+UI & \textbf{Ant Design~v5} (biblioteca de componentes visuales de React:
+     botones, formularios, tablas, modales, etc.) \\[4pt]
+Despliegue & \textbf{Railway} (plataforma de alojamiento en la nube con tres
+             servicios: backend, frontend y MySQL) \\
+\bottomrule
+\end{tabular}
+
+\subsection{Arquitectura del sistema}
+
+El sistema usa el patr\'on \textbf{MVC} (Model--View--Controller):
+\begin{itemize}
+  \item \textbf{Modelos} (\code{backend/src/models/}): funciones que ejecutan
+        consultas SQL directamente en MySQL. No son clases con ORM, son
+        funciones simples que devuelven filas.
+  \item \textbf{Controladores} (\code{backend/src/controllers/}): reciben la
+        petici\'on HTTP, llaman al modelo correspondiente y devuelven la
+        respuesta en formato JSON.
+  \item \textbf{Rutas} (\code{backend/src/routes/}): definen qu\'e funci\'on
+        del controlador se ejecuta para cada m\'etodo HTTP y URL.
+  \item \textbf{Servicios del frontend} (\code{frontend/src/services/}): son
+        las funciones de React que hacen peticiones HTTP al backend mediante
+        \textbf{Axios} (biblioteca para hacer peticiones HTTP desde el
+        navegador).
+  \item \textbf{P\'aginas/Componentes} (\code{frontend/src/pages/}): los
+        componentes React que el usuario ve. Se comunican con los servicios
+        para obtener o enviar datos.
+\end{itemize}
+
+\subsection{Roles del sistema}
+
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+\textbf{id\_rol} & \textbf{Nombre} & \textbf{Acceso} \\
+\midrule
+1 & SuperAdministrador & Acceso total al sistema \\
+2 & Administrador & Gestiona sus proyectos asignados \\
+3 & Colaborador & Ve y trabaja en sus tareas \\
+4 & Cliente & Solo visualiza el estado del proyecto \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{Mejora~2: Exportaci\'on de tareas a CSV}
+% ============================================================================
+
+\subsection{Contexto: \textquestiondown qu\'e es un archivo CSV?}
+
+CSV (\textit{Comma-Separated Values}) es un formato de texto plano en el que
+cada fila del archivo es un registro y los campos de ese registro est\'an
+separados por comas.
+Los programas como Microsoft Excel y LibreOffice Calc abren estos archivos
+y los muestran como una hoja de c\'alculo. Es el formato m\'as universal para
+exportar datos tabulares.
+
+\subsection{Problema que exist\'ia}
+
+El tablero Kanban mostraba las tareas de forma visual en columnas (Pendiente,
+En Proceso, Completada), pero no hab\'ia ning\'un bot\'on ni funci\'on para
+extraer esos datos fuera del sistema.
+Si un administrador quer\'ia analizar las tareas en Excel, calcular
+estad\'isticas o hacer un reporte, ten\'ia que copiar la informaci\'on
+manualmente tarjeta por tarjeta.
+Esto era ineficiente, propenso a errores y poco profesional.
+
+\subsection{Soluci\'on implementada}
+
+Se agreg\'o la funci\'on \code{exportToCSV} en los archivos:
+\begin{itemize}
+  \item \code{frontend/src/pages/Administrador/AdminTasks/AdminTasksContent.jsx}
+  \item \code{frontend/src/pages/Superadministrador/SuperAdminTasks/AdminTasksContent.jsx}
+\end{itemize}
+y un bot\'on ``Exportar CSV'' en la barra superior del tablero.
+
+\subsection{C\'omo funciona paso a paso}
+
+\begin{lstlisting}[caption={Funci\'on exportToCSV en AdminTasksContent.jsx},
+                   label={lst:csv}]
+const exportToCSV = () => {
+    // 1. Definir los encabezados de las columnas
+    const headers = [
+        'Nombre', 'Descripcion', 'Estado', 'Prioridad',
+        'Nivel de Riesgo', 'Fase del Ciclo de Vida',
+        'Fecha Inicio', 'Fecha Vencimiento',
+        'Asignado a', 'Creado por'
+    ];
+
+    // 2. Tomar solo las tareas visibles (filteredTasks),
+    //    no todas las tareas del proyecto
+    const rows = filteredTasks.map(t => [
+        t.nombre ?? '',
+        (t.descripcion ?? '').replace(/,/g, ';'), // reemplaza comas
+        t.estatus ?? '',
+        t.prioridad ?? '',
+        t.nivelRiesgo ?? '',
+        t.faseCicloVida ?? '',
+        t.fechaInicio
+            ? dayjs(t.fechaInicio).format('DD/MM/YYYY') : '',
+        t.fechaVencimiento
+            ? dayjs(t.fechaVencimiento).format('DD/MM/YYYY') : '',
+        t.usuarioAsignado ?? '',
+        t.creador ?? ''
+    ]);
+
+    // 3. Convertir cada fila a texto CSV con comillas para proteger
+    //    campos que puedan tener comas o saltos de linea
+    const csv = [headers, ...rows]
+        .map(r =>
+            r.map(v =>
+                `"${String(v).replace(/"/g, '""')}"` // escapa comillas
+            ).join(',')
+        )
+        .join('\n');
+
+    // 4. Crear un Blob con BOM UTF-8 para que Excel lo lea bien
+    const blob = new Blob(['\uFEFF' + csv],
+        { type: 'text/csv;charset=utf-8;' });
+
+    // 5. Crear una URL temporal en memoria del navegador
+    const url = URL.createObjectURL(blob);
+
+    // 6. Crear un enlace <a> invisible y simular un clic para descargar
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tareas_${project?.nombre ?? 'proyecto'}`
+                + `_${dayjs().format('YYYY-MM-DD')}.csv`;
+    a.click();
+
+    // 7. Liberar la memoria reservada para la URL temporal
+    URL.revokeObjectURL(url);
+};
+\end{lstlisting}
+
+\subsubsection{Explicaci\'on l\'inea por l\'inea}
+
+\begin{notacaja}[Paso 1 -- Encabezados]
+El array \code{headers} define los nombres de columna que aparecer\'an en la
+primera fila del archivo. Esto es lo que Excel muestra como t\'itulo de cada
+columna cuando abre el archivo.
+\end{notacaja}
+
+\begin{notacaja}[Paso 2 -- \code{filteredTasks}, no \code{tasks}]
+\code{filteredTasks} es la lista de tareas \emph{ya filtrada} que el usuario
+est\'a viendo en pantalla. Si el usuario aplic\'o el filtro ``prioridad Alta'',
+el CSV solo exportar\'a las tareas de prioridad Alta, no todas.
+Esto es intencional: el usuario exporta exactamente lo que ve.
+
+La propiedad \code{??\ ''} es el operador de \textit{nullish coalescing}: si el
+valor es \code{null} o \code{undefined}, se usa la cadena vac\'ia en lugar de
+``null'' literal en el archivo.
+
+En la descripci\'on se reemplazan las comas por punto y coma
+(\code{.replace(/,/g, ';')}) porque una coma dentro de un campo rom\-per\'ia
+la estructura del CSV al confundirse con el separador de columnas.
+\end{notacaja}
+
+\begin{notacaja}[Paso 3 -- Formato CSV con comillas]
+Cada celda se rodea de comillas dobles. Si el contenido del campo ya tiene
+comillas dobles dentro (por ejemplo: \texttt{El proyecto "Nexor"}), se
+duplican: \texttt{El proyecto ""Nexor""}. Esto es el est\'andar RFC~4180 de
+CSV y garantiza que Excel no confunda las comillas con delimitadores.
+
+Finalmente los campos de cada fila se unen con coma (\code{.join(',')})
+y las filas entre s\'i con salto de l\'inea (\code{.join('\textbackslash n')}).
+\end{notacaja}
+
+\begin{notacaja}[Paso 4 -- BOM UTF-8: \code{'\textbackslash uFEFF'}]
+\code{\textbackslash uFEFF} es el \textbf{Byte Order Mark} (BOM) de UTF-8.
+Es un car\'acter invisible que se pone al principio del archivo para indicarle
+a Excel que el archivo est\'a codificado en UTF-8.
+
+Sin este car\'acter, Excel en Windows interpreta el archivo como
+\textit{Windows-1252} (la codificaci\'on antigua de Windows) y los caracteres
+especiales del espa\~nol (\'a, \'e, \~n, \'u) aparecen corruptos, mostrando
+s\'imbolos extra\~nos.
+
+Con el BOM, Excel reconoce autom\'aticamente UTF-8 y las letras con acento
+aparecen correctamente.
+\end{notacaja}
+
+\begin{notacaja}[Paso 5 -- \code{Blob} y \code{URL.createObjectURL}]
+Un \textbf{Blob} (\textit{Binary Large Object}) es un objeto del navegador
+que representa datos binarios en memoria --- en este caso, el texto del CSV.
+
+\code{URL.createObjectURL(blob)} genera una URL temporal de la forma
+\texttt{blob:http://localhost:5173/xxxxxxxx-xxxx-xxxx-xxxx} que apunta
+a ese Blob en memoria. Esta URL es v\'alida solo dentro de la pesta\~na
+del navegador y solo mientras no se libere.
+
+\textbf{Por qu\'e Blob y no una petici\'on al servidor?}
+Porque el CSV se construye totalmente en el navegador con los datos que
+ya est\'an en memoria (en el estado de React). No hay necesidad de enviar
+esos datos al servidor solo para que \'el los devuelva formateados.
+Esto es m\'as r\'apido, no consume ancho de banda y funciona sin conexi\'on
+a internet.
+\end{notacaja}
+
+\begin{notacaja}[Pasos 6 y 7 -- Enlace invisible y limpieza de memoria]
+Los navegadores no permiten descargar un archivo directamente desde
+JavaScript. La t\'ecnica est\'andar es:
+\begin{enumerate}
+  \item Crear un elemento \code{<a>} en memoria (sin agregarlo al DOM visible).
+  \item Asignarle el atributo \code{href} con la URL del Blob.
+  \item Asignarle el atributo \code{download} con el nombre del archivo.
+  \item Llamar a \code{.click()} program\'aticamente para simular un clic.
+\end{enumerate}
+El navegador intercepta ese clic y abre el di\'alogo de descarga.
+
+Despu\'es se llama a \code{URL.revokeObjectURL(url)} para liberar la
+memoria que el navegador reserv\'o para la URL temporal. Si no se liberara,
+habr\'ia una fuga de memoria por cada vez que el usuario exportara.
+\end{notacaja}
+
+\subsubsection{Nombre din\'amico del archivo}
+
+El nombre del archivo descargado es:
+\begin{center}
+\texttt{tareas\_\textit{[nombreProyecto]}\_\textit{[YYYY-MM-DD]}.csv}
+\end{center}
+Por ejemplo: \texttt{tareas\_Sistema Bancario\_2026-05-06.csv}.
+
+\code{dayjs().format('YYYY-MM-DD')} usa la biblioteca \textbf{dayjs}
+(ya importada en el componente para manejo de fechas) y devuelve la fecha
+actual en formato a\~no-mes-d\'ia. Este formato es el est\'andar ISO~8601
+y ordena alfab\'eticamente de forma correcta cuando el usuario tiene varios
+archivos descargados.
+
+\subsection{D\'onde aparece el bot\'on en la interfaz}
+
+El bot\'on se coloca en la barra de herramientas encima del tablero Kanban,
+junto a los filtros ya existentes:
+\begin{lstlisting}[caption={Boton Exportar CSV en la barra de herramientas},
+                   label={lst:csvbtn}]
+<Tooltip title="Exportar tareas visibles a CSV">
+  <Button
+    icon={<DownloadOutlined />}
+    onClick={exportToCSV}
+    type="default"
+  >
+    Exportar CSV
+  </Button>
+</Tooltip>
+\end{lstlisting}
+El \code{Tooltip} de Ant Design muestra el texto explicativo cuando el
+usuario pasa el cursor sobre el bot\'on, mejorando la usabilidad.
+
+\subsection{Por qu\'e es importante esta mejora}
+
+Sin esta funci\'on, el sistema era una isla de datos: la informaci\'on entraba
+pero no pod\'ia salir de forma estructurada.
+Con la exportaci\'on CSV, los administradores pueden:
+\begin{itemize}
+  \item Generar reportes de avance para compartir con clientes en Excel.
+  \item Hacer an\'alisis de productividad (tareas completadas por semana,
+        por colaborador, etc.).
+  \item Archivar el estado de un proyecto en un momento espec\'ifico.
+  \item Importar los datos a otras herramientas de an\'alisis.
+\end{itemize}
+
+% ============================================================================
+\section{Mejora~3: Actualizaci\'on autom\'atica del contador de notificaciones}
+% ============================================================================
+
+\subsection{Problema que exist\'ia}
+
+En la barra de navegaci\'on superior, Nexor mostraba un \'icono de campana
+con un n\'umero rojo indicando cu\'antas notificaciones no le\'idas ten\'ia el
+usuario. Sin embargo, ese n\'umero solo se actualizaba cuando el usuario
+recargaba manualmente la p\'agina con F5.
+
+Esto significaba que si un administrador asignaba una tarea mientras el
+colaborador ten\'ia el sistema abierto, el colaborador no se daba cuenta
+de la nueva notificaci\'on hasta que refrescara la p\'agina.
+En un entorno de trabajo real esto es inaceptable: las notificaciones deben
+ser oportunas.
+
+\subsection{Concepto: \textquestiondown qu\'e es \textit{polling}?}
+
+\textbf{Polling} es una t\'ecnica en la que el cliente (el navegador) pregunta
+al servidor peri\'odicamente: ``\textit{\textquestiondown hay algo nuevo?}''.
+Es la alternativa m\'as simple a las tecnolog\'ias de \textit{push} como
+WebSockets (donde el servidor le avisa al cliente sin que \'este pregunte).
+
+\medskip
+Comparaci\'on:
+
+\begin{center}
+\begin{tabular}{p{4.5cm}p{4.5cm}p{4.5cm}}
+\toprule
+ & \textbf{Polling} & \textbf{WebSockets} \\
+\midrule
+Complejidad & Baja (una l\'inea) & Alta (requiere servidor especial) \\
+Tiempo real & Aproximado (cada N seg.) & Inmediato \\
+Carga en el servidor & Baja si el intervalo es largo & Alta (conexi\'on persistente) \\
+Infraestructura & Cualquier servidor HTTP & Requiere soporte WS \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Para un sistema de gesti\'on de proyectos, un retraso de 60~segundos en las
+notificaciones es completamente aceptable, y el polling es la soluci\'on
+\'optima por su simplicidad.
+
+\subsection{Soluci\'on implementada}
+
+Se agreg\'o un ciclo de polling en el archivo
+\code{frontend/src/components/Notifications/Notifications.jsx}.
+
+\begin{lstlisting}[caption={Polling en Notifications.jsx},label={lst:polling}]
+// Polling automatico del contador de notificaciones
+// no leidas cada 60 segundos
+useEffect(() => {
+    loadUnreadCount();        // 1. Cargar inmediatamente al montar
+    const interval = setInterval(loadUnreadCount, 60_000); // 2. Cada 60s
+    return () => clearInterval(interval); // 3. Limpiar al desmontar
+    // eslint-disable-next-line
+}, []);
+
+// Funcion que consulta el backend y actualiza el contador
+const loadUnreadCount = async () => {
+    try {
+        const res = await notificationService.getUnreadCount();
+        // Backend devuelve { success, message, data: { count } }
+        const count = res.data?.count || 0;
+        setUnreadCount(count);          // actualiza el estado de React
+        if (onUnreadCountChange) {
+            onUnreadCountChange(count); // notifica al componente padre
+        }
+    } catch (err) {
+        // Fallo silencioso: si la red falla, no se muestra error
+        // al usuario. El contador simplemente no cambia.
+    }
+};
+\end{lstlisting}
+
+\subsubsection{Explicaci\'on l\'inea por l\'inea}
+
+\begin{notacaja}[\code{useEffect} -- el gancho de ciclo de vida de React]
+\code{useEffect} es una funci\'on de React que permite ejecutar c\'odigo como
+efecto secundario de un componente. El array \code{[]} al final significa
+``ejecutar solo una vez cuando el componente se monta en el DOM'', es decir,
+cuando la p\'agina del usuario carga por primera vez o cuando navega a una
+vista que incluya el componente.
+\end{notacaja}
+
+\begin{notacaja}[\code{loadUnreadCount()} en la primera l\'inea del \code{useEffect}]
+Al montar el componente, lo primero que se hace es llamar a
+\code{loadUnreadCount} inmediatamente para mostrar el conteo correcto sin
+esperar 60 segundos.
+Sin esta l\'inea, el contador mostrar\'ia 0 durante el primer minuto y luego
+``saltar\'ia'' al valor real, lo cual confundir\'ia al usuario.
+\end{notacaja}
+
+\begin{notacaja}[\code{setInterval(loadUnreadCount, 60\_000)}]
+\code{setInterval} es una funci\'on nativa del navegador (disponible en todo
+JavaScript) que ejecuta una funci\'on de forma repetida con un intervalo
+fijo de milisegundos.
+
+\code{60\_000} es equivalente a \code{60000} (60,000 milisegundos = 60
+segundos). El separador de miles con guion bajo es una caracter\'istica
+de JavaScript moderno (ES2021) que mejora la legibilidad sin afectar el valor.
+
+El valor devuelto por \code{setInterval} es un identificador num\'erico
+(\code{interval}) que representa ese temporizador espec\'ifico. Se guarda
+en la variable para poder cancelarlo despu\'es.
+\end{notacaja}
+
+\begin{notacaja}[\code{return () => clearInterval(interval)} -- la funci\'on de limpieza]
+Este es uno de los conceptos m\'as importantes de React y el m\'as com\'un
+de olvidar.
+
+Cuando el usuario navega a otra p\'agina, el componente se ``desmonta'' del
+DOM (React lo elimina de la memoria). Sin embargo, el \code{setInterval}
+que se cre\'o sigue corriendo en segundo plano, consumiendo recursos y
+enviando peticiones HTTP al servidor aunque nadie est\'e viendo la
+notificaci\'on.
+
+La funci\'on que devuelve el \code{useEffect} (llamada \textbf{cleanup
+function}) se ejecuta autom\'aticamente antes de que React desmonte el
+componente. Al llamar \code{clearInterval(interval)} se cancela el
+temporizador con el identificador guardado, deteniendo todas las peticiones
+futuras.
+
+Sin esta limpieza: fuga de memoria + peticiones inn\-ecesarias al servidor.
+Con esta limpieza: el sistema funciona eficientemente y sin desperdicio de
+recursos.
+\end{notacaja}
+
+\begin{notacaja}[Fallo silencioso en el \code{catch}]
+La funci\'on \code{loadUnreadCount} tiene un bloque \code{try/catch} que
+captura cualquier error (por ejemplo, si la red est\'a ca\'ida o el servidor
+no responde). En el \code{catch} no se hace nada (\textit{silent fail}).
+
+Esto es intencional: el contador de notificaciones no es cr\'itico. Si el
+servidor est\'a momentáneamente ca\'ido, es preferible que el contador muestre
+el \'ultimo valor conocido a que el usuario vea un mensaje de error
+molesto cada minuto.
+\end{notacaja}
+
+\subsubsection{El flujo completo de datos}
+
+\begin{enumerate}
+  \item Cada 60 segundos, el navegador ejecuta \code{loadUnreadCount}.
+  \item \code{notificationService.getUnreadCount()} hace una petici\'on HTTP
+        \texttt{GET /api/v1/notifications/unread-count} al backend.
+  \item El backend consulta la base de datos:
+        \lstinline|SELECT COUNT(*) FROM Notificaciones WHERE id_usuario = ? AND leida = 0|
+  \item El backend responde con \code{\{ success: true, data: \{ count: 3 \} \}}.
+  \item \code{setUnreadCount(count)} actualiza el estado de React con el nuevo
+        n\'umero.
+  \item React re-renderiza el componente y el n\'umero en la campana cambia
+        autom\'aticamente.
+\end{enumerate}
+
+\subsection{Por qu\'e es importante esta mejora}
+
+Sin esta mejora, Nexor era una aplicaci\'on est\'atica desde el punto de vista
+de las notificaciones: el usuario ten\'ia que hacer una acci\'on (recargar)
+para ver si hab\'ia algo nuevo.
+Con el polling, el sistema se comporta como una aplicaci\'on moderna: el
+contador se actualiza solo, el usuario est\'a informado en todo momento, y
+la experiencia de uso mejora significativamente sin necesidad de una
+infraestructura compleja de WebSockets.
+
+% ============================================================================
+\section{Mejora~5: Bloqueo de fechas pasadas en reuniones}
+% ============================================================================
+
+\subsection{Problema que exist\'ia}
+
+En el formulario de creaci\'on y edici\'on de reuniones, el selector de fecha
+y hora (\textit{date picker}) permit\'ia elegir cualquier fecha, incluidas las
+pasadas.
+Esto significaba que un administrador pod\'ia crear una reuni\'on el
+06/05/2026 a las~10:00 con fecha de inicio el 01/01/2026 a las~09:00, es
+decir, una reuni\'on en el pasado. Ese registro era inv\'alido sem\'anticamente:
+una reuni\'on ya ocurri\'o o no ocurri\'o; no se puede ``crear'' una en el
+pasado desde el formulario de nueva reuni\'on.
+Esto generaba datos inconsistentes en la base de datos y reportes
+sin sentido.
+
+\subsection{Herramienta usada: \texttt{RangePicker} de Ant Design}
+
+Ant Design proporciona el componente \code{RangePicker} que permite al usuario
+seleccionar un rango de fecha y hora (inicio y fin).
+Este componente acepta dos props de restricci\'on:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{3.5cm}p{10cm}}
+\toprule
+\textbf{Prop} & \textbf{Funci\'on} \\
+\midrule
+\code{disabledDate} & Recibe una funci\'on que retorna \code{true} para cada
+                      d\'ia que debe aparecer deshabilitado en el calendario
+                      visual. El usuario no puede hacer clic en esos d\'ias. \\[4pt]
+\code{disabledTime} & Recibe una funci\'on que retorna objetos con las horas y
+                      minutos a deshabilitar dentro de un d\'ia. Se usa cuando
+                      el d\'ia seleccionado es el d\'ia actual. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Soluci\'on implementada}
+
+Se definieron dos funciones en el archivo
+\code{frontend/src/pages/Administrador/AdminMeetings/MeetingsContent.jsx}:
+
+\begin{lstlisting}[caption={Restricciones de fecha en MeetingsContent.jsx},
+                   label={lst:dates}]
+// 1. Deshabilitar dias anteriores al dia de hoy
+const disabledDate = (current) =>
+    current && current < dayjs().startOf('day');
+
+// 2. Deshabilitar horas y minutos pasados del dia actual
+const disabledRangeTime = (_, type) => {
+    if (type === 'start') {
+        const now = dayjs();
+        return {
+            disabledHours: () =>
+                Array.from({ length: 24 }, (_, i) => i)
+                     .filter(h => h < now.hour()),
+            disabledMinutes: (selectedHour) =>
+                selectedHour === now.hour()
+                    ? Array.from({ length: 60 }, (_, i) => i)
+                           .filter(m => m < now.minute())
+                    : [],
+        };
+    }
+    return {};
+};
+\end{lstlisting}
+
+Y se pasan como props al componente:
+\begin{lstlisting}[caption={RangePicker con las restricciones aplicadas},
+                   label={lst:rangepicker}]
+<RangePicker
+    showTime
+    format="DD/MM/YYYY HH:mm"
+    disabledDate={disabledDate}
+    disabledTime={disabledRangeTime}
+    style={{ width: '100%' }}
+/>
+\end{lstlisting}
+
+\subsubsection{Explicaci\'on de \code{disabledDate}}
+
+\begin{notacaja}[\code{disabledDate = (current) => current \&\& current < dayjs().startOf('day')}]
+\code{dayjs()} crea un objeto que representa el instante actual (fecha y
+hora de ahora mismo). La llamada \code{.startOf('day')} lo ajusta al
+comienzo del d\'ia actual (medianoche: 00:00:00).
+
+La funci\'on recibe un argumento \code{current} que es la fecha de cada d\'ia
+del calendario que Ant Design est\'a dibujando. Para cada d\'ia que aparece
+en el calendariio, Ant Design llama a esta funci\'on para saber si debe
+dibujarlo en gris (deshabilitado) o en blanco (disponible).
+
+Si \code{current} es anterior a medianoche de hoy, la condici\'on es
+\code{true} y ese d\'ia aparece deshabilitado.
+
+Ejemplo: si hoy es 06/05/2026, todos los d\'ias del 01/01 al 05/05 aparecer\'an
+en gris y el usuario no puede seleccionarlos.
+\end{notacaja}
+
+\subsubsection{Explicaci\'on de \code{disabledRangeTime}}
+
+\begin{notacaja}[\code{disabledRangeTime}: horas y minutos]
+Esta funci\'on se ejecuta solo cuando el usuario selecciona una hora en el
+selector de tiempo, no solo una fecha. Recibe:
+\begin{itemize}
+  \item \code{\_}: la fecha seleccionada (no se usa, de ahí el nombre \code{\_}).
+  \item \code{type}: cadena \code{'start'} o \code{'end'} seg\'un si se
+        est\'a configurando la hora de inicio o de fin.
+\end{itemize}
+
+La l\'ogica solo aplica al tipo \code{'start'} (hora de inicio). Para el fin
+se devuelve un objeto vac\'io (sin restricciones extra, porque si el inicio
+es v\'alido, el fin siempre es posterior).
+
+\textbf{Horas deshabilitadas:}
+\code{Array.from(\{ length: 24 \}, (\_, i) => i)} genera el array
+\texttt{[0, 1, 2, 3, \ldots, 23]}.
+\code{.filter(h => h < now.hour())} filtra solo las horas pasadas.
+Si ahora son las 14:30, el array resultante es \texttt{[0,1,2,\ldots,13]},
+y esas horas aparecer\'an deshabilitadas en el reloj.
+
+\textbf{Minutos deshabilitados:}
+Solo aplican cuando la hora seleccionada es la hora actual.
+Si el usuario seleccion\'o la hora~14 y ahora son las~14:30, los minutos del~0
+al~29 estar\'an deshabilitados.
+Si seleccion\'o la hora~15 o cualquier hora futura, no hay restricci\'on de
+minutos (\code{[]} = ninguno deshabilitado).
+
+Esto garantiza que es f\'isicamente imposible seleccionar un momento pasado
+en el selector de fecha/hora.
+\end{notacaja}
+
+\subsection{Por qu\'e es importante esta mejora}
+
+La validaci\'on en el frontend no es el \'unico lugar donde deber\'ia
+validarse (el backend deber\'ia tambi\'en), pero es el primer punto de
+defensa y mejora la experiencia de usuario:
+\begin{itemize}
+  \item El usuario recibe retroalimentaci\'on visual inmediata (los d\'ias
+        grises) sin tener que enviar el formulario y recibir un error.
+  \item Elimina una clase entera de datos inv\'alidos en la base de datos.
+  \item Obliga al usuario a reflexionar sobre la fecha que quiere agendar,
+        reduciendo errores por descuido (seleccionar el mes anterior por
+        inercia, por ejemplo).
+\end{itemize}
+
+% ============================================================================
+\section{Correcciones de errores}
+% ============================================================================
+
+\subsection{Error~1: Modal de reuniones se cerraba sin mostrar errores}
+
+\subsubsection{S\'intoma}
+
+Al intentar guardar una reuni\'on con campos vac\'ios o inv\'alidos (por
+ejemplo, sin t\'itulo o sin fecha), el modal se cerraba como si la
+operaci\'on hubiera sido exitosa. El usuario no recib\'ia ning\'un mensaje
+de error y la reuni\'on no se guardaba. Parec\'ia un fallo sin explicaci\'on.
+
+\subsubsection{Causa ra\'iz}
+
+Ant Design ofrece el m\'etodo \code{form.validateFields()} que valida todos
+los campos del formulario. Cuando un campo no cumple sus reglas de
+validaci\'on, este m\'etodo lanza una excepci\'on (no devuelve una promesa
+rechazada con \code{null}, sino que lanza un objeto de error con una
+estructura espec\'ifica).
+
+El objeto que lanza tiene la forma:
+\begin{lstlisting}[caption={Objeto de error que lanza validateFields}]
+{
+    values: { titulo: '', descripcion: '...', ... },
+    errorFields: [
+        {
+            name: ['titulo'],
+            errors: ['Por favor ingresa un titulo']
+        }
+    ],
+    outOfDate: false
+}
+\end{lstlisting}
+
+El c\'odigo anterior ten\'ia un bloque \code{catch} gen\'erico que capturaba
+este error pero intentaba acceder a \code{error.message}, que es
+\code{undefined} en este objeto. Entonces ejecutaba
+\code{message.error(undefined)} (que en Ant Design no muestra nada) y
+continuaba cerrando el modal.
+
+\subsubsection{Correcci\'on}
+
+Se separaron los dos tipos de error en bloques independientes:
+
+\begin{lstlisting}[caption={handleModalOk corregido en MeetingsContent.jsx},
+                   label={lst:validatefix}]
+const handleModalOk = async () => {
+    let values;
+
+    // -- BLOQUE 1: Validar el formulario --
+    try {
+        values = await form.validateFields();
+    } catch (validationError) {
+        // Ant Design lanza { errorFields } cuando hay invalidos
+        const errorFields = validationError?.errorFields || [];
+        if (errorFields.length > 0) {
+            const firstError = errorFields[0]?.errors?.[0];
+            message.error(
+                firstError
+                || 'Por favor completa todos los campos requeridos'
+            );
+        } else {
+            message.error('Por favor revisa los campos del formulario');
+        }
+        return; // MUY IMPORTANTE: detiene la ejecucion aqui
+    }
+
+    // -- BLOQUE 2: Guardar en el servidor --
+    setSaving(true);
+    try {
+        // ... construir payload y llamar al servicio ...
+        await meetingService.createMeeting(payload);
+        message.success('Reunion creada correctamente');
+        setIsModalVisible(false); // solo se cierra si tuvo exito
+    } catch (error) {
+        // Error de red o del servidor
+        const errMsg = error.response?.data?.message
+                     || error.message
+                     || 'Error al procesar reunion';
+        message.error(errMsg);
+        // No se cierra el modal: el usuario puede corregir y reintentar
+    } finally {
+        setSaving(false);
+    }
+};
+\end{lstlisting}
+
+\subsubsection{Por qu\'e funciona ahora}
+
+La clave es el \code{return} dentro del primer \code{catch}. Si la
+validaci\'on falla, se muestra el mensaje de error y se sale de la funci\'on
+inmediatamente. El c\'odigo que cierra el modal (\code{setIsModalVisible(false)})
+est\'a en el bloque de \'exito del segundo \code{try}, al que nunca se llega
+si la validaci\'on falla.
+
+Adem\'as, \code{validationError?.errorFields?.[0]?.errors?.[0]} usa el
+operador de encadenamiento opcional (\code{?.}) de JavaScript moderno:
+si cualquier parte de la cadena es \code{null} o \code{undefined}, devuelve
+\code{undefined} en lugar de lanzar otro error. Esto hace el c\'odigo
+robusto ante variaciones en la estructura del objeto de error.
+
+\subsection{Error~2: Etiquetas de formulario invisibles}
+
+\subsubsection{S\'intoma}
+
+En las p\'aginas de inicio de sesi\'on (\code{LoginPage}) y registro
+(\code{RegisterPage}), las etiquetas de los campos de texto (``Correo
+electr\'onico'', ``Contrase\~na'', ``Nombre'', etc.) no eran visibles.
+Los campos exist\'ian y funcionaban, pero el usuario no sab\'ia a qu\'e
+campo correspond\'ia cada uno sin hacer inferencias por contexto.
+
+\subsubsection{Causa ra\'iz}
+
+Hubo un conflicto de estilos CSS entre dos archivos:
+
+\textbf{Archivo 1:} \code{frontend/src/index.css} (estilos globales)
+defin\'ia:
+\begin{lstlisting}[language={},style=bash,caption={index.css -- regla problem\'atica}]
+:root {
+    color: rgba(255, 255, 255, 0.87);
+}
+\end{lstlisting}
+Esta regla establece el color de texto predeterminado para \emph{toda} la
+aplicaci\'on como blanco casi puro. Fue dise\~nada para fondos oscuros.
+
+\textbf{Archivo 2:} \code{frontend/src/pages/Auth/Auth.css} reforzaba:
+\begin{lstlisting}[language={},style=bash,caption={Auth.css -- regla problem\'atica}]
+.auth-form label {
+    color: white;
+}
+\end{lstlisting}
+
+El formulario de autenticaci\'on tiene un fondo blanco o claro, pero las
+etiquetas se pintaban de blanco, haci\'endolas invisibles (blanco sobre blanco).
+
+\subsubsection{Correcci\'on}
+
+Se modific\'o \code{Auth.css} para que los \code{label} dentro de los
+formularios de autenticaci\'on tengan color oscuro con contraste suficiente:
+\begin{lstlisting}[language={},style=bash,caption={Auth.css -- regla corregida}]
+.auth-form label {
+    color: #333333;   /* gris oscuro, legible sobre fondo claro */
+}
+\end{lstlisting}
+Y en \code{index.css} se limit\'o la regla de color blanco al selector
+\code{.dark-layout} en lugar del selector universal \code{:root}, para que
+no afecte las pantallas con fondo claro.
+
+\subsubsection{Por qu\'e es importante}
+
+Accesibilidad y usabilidad b\'asica. Una interfaz con etiquetas invisibles
+no cumple ning\'un est\'andar de accesibilidad (WCAG) y confunde a los
+usuarios. La correcci\'on es trivial en c\'odigo pero cr\'itica para la
+experiencia de usuario.
+
+\subsection{Error~3: Declaraci\'on duplicada en el servicio de correo}
+
+\subsubsection{S\'intoma}
+
+Al desplegar el backend en Railway, el servidor no arrancaba.
+El log de Railway mostraba el siguiente error y el proceso terminaba
+inmediatamente:
+\begin{lstlisting}[language={},style=bash,caption={Error en los logs de Railway}]
+/app/src/services/emailService.js:87
+class EmailService {
+      ^
+
+SyntaxError: Identifier 'EmailService' has already been declared
+    at wrapSafe (node:internal/modules/cjs/loader:...)
+    at Module._compile (node:internal/modules/cjs/loader:...)
+\end{lstlisting}
+
+\subsubsection{Causa ra\'iz}
+
+El archivo \code{emailService.js} fue modificado para reemplazar la
+biblioteca nodemailer por la API HTTP de Resend (ver secci\'on
+siguiente). Sin embargo, la edici\'on fue parcial: se agreg\'o el c\'odigo
+nuevo al principio del archivo pero no se elimin\'o el c\'odigo antiguo de
+nodemailer al final.
+
+El resultado fue que el archivo ten\'ia \emph{dos declaraciones} de la
+misma clase:
+
+\begin{lstlisting}[caption={Estructura del archivo con el error}]
+// ... codigo nuevo de Resend (correcto) ...
+class EmailService {       // <-- primera declaracion (nueva)
+    async sendVerificationEmail(...) { ... }
+    // ...
+}
+module.exports = new EmailService();
+
+// ... 80 lineas de codigo de nodemailer (sin borrar) ...
+class EmailService {       // <-- segunda declaracion (duplicada)
+    async sendVerificationEmail(...) { ... }
+    // ...
+}
+\end{lstlisting}
+
+En JavaScript (modo estricto, que es el que usa Node.js con m\'odulos), no
+se puede declarar dos veces una variable o clase con el mismo nombre en el
+mismo \'ambito. Esto genera un \code{SyntaxError} que impide que el archivo
+se cargue en absoluto.
+
+\subsubsection{Correcci\'on}
+
+Se elimin\'o el bloque antiguo (las \raise0.3ex\hbox{\texttildelow}80 l\'ineas de c\'odigo de
+nodemailer al final del archivo), dejando \'unicamente la implementaci\'on
+basada en Resend. El archivo resultado es el que se documenta en la
+secci\'on siguiente.
+
+% ============================================================================
+\section{Reescritura del servicio de correo (\texttt{emailService.js})}
+% ============================================================================
+
+\subsection{Contexto: el problema con nodemailer en Railway}
+
+El servicio de correo original usaba \textbf{nodemailer}, una biblioteca de
+Node.js que env\'ia correos mediante el protocolo SMTP.
+
+SMTP (Simple Mail Transfer Protocol) es el protocolo de correo electr\'onico
+est\'andar. Los servidores SMTP escuchan en los puertos 25 (sin cifrado),
+465 (SSL) y 587 (STARTTLS).
+
+Railway, como muchas plataformas de alojamiento en la nube, bloquea las
+conexiones salientes a los puertos SMTP (especialmente el 465 y el 587)
+para prevenir el uso de sus servidores para enviar spam.
+Esto significa que nodemailer lanzar\'ia un error de conexi\'on rechazada
+cada vez que el sistema intentara enviar un correo de verificaci\'on o de
+recuperaci\'on de contrase\~na.
+
+\subsection{Alternativa: API HTTP de Resend}
+
+\textbf{Resend} es un servicio de env\'io de correo transaccional que ofrece
+una API REST. En lugar de abrir una conexi\'on TCP directa al puerto 465,
+la aplicaci\'on hace una petici\'on \texttt{HTTP~POST} al endpoint
+\code{https://api.resend.com/emails} con el correo en formato JSON.
+
+Resend recibe esa petici\'on por el puerto 443 (HTTPS, que ning\'un
+proveedor bloquea), la procesa en sus propios servidores SMTP y entrega
+el correo al destinatario.
+
+\begin{center}
+\begin{tabular}{p{3cm}p{5.5cm}p{5.5cm}}
+\toprule
+ & \textbf{nodemailer + SMTP} & \textbf{Resend HTTP API} \\
+\midrule
+Puerto & 465 o 587 (bloqueado en Railway) & 443 (HTTPS, siempre abierto) \\
+Autenticaci\'on & Usuario y contrase\~na SMTP & Clave API (Bearer token) \\
+Dependencias & Biblioteca nodemailer & Solo axios (ya instalado) \\
+Configuraci\'on & Host, port, user, pass, TLS & Una clave API \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Implementaci\'on completa del archivo}
+
+\begin{lstlisting}[caption={backend/src/services/emailService.js -- version final},
+                   label={lst:emailservice}]
+const axios = require('axios');
+const config = require('../config/config');
+
+// URL del endpoint de la API de Resend
+const RESEND_API_URL = 'https://api.resend.com/emails';
+
+// Direccion del remitente. Si no se configura la variable de entorno,
+// usa el dominio de prueba gratuito de Resend.
+const FROM_ADDRESS = process.env.EMAIL_FROM || 'onboarding@resend.dev';
+
+// Funcion interna (no exportada) que hace la peticion HTTP
+async function sendEmail({ to, subject, html }) {
+    const apiKey = process.env.RESEND_API_KEY;
+
+    // Guardia: si no hay clave API, fallar con mensaje claro
+    if (!apiKey) throw new Error('RESEND_API_KEY no esta configurado');
+
+    await axios.post(
+        RESEND_API_URL,
+        {
+            from: `"${config.app.name}" <${FROM_ADDRESS}>`,
+            to: [to],       // Resend espera un array, no un string
+            subject,
+            html,
+        },
+        {
+            headers: {
+                Authorization: `Bearer ${apiKey}`,  // autenticacion
+                'Content-Type': 'application/json',
+            },
+            timeout: 10000, // 10 segundos maximo de espera
+        }
+    );
+}
+
+class EmailService {
+    // Correo de verificacion al registrarse
+    async sendVerificationEmail(email, nombre, codigo) {
+        const html = `
+          <h2>Bienvenido a ${config.app.name}</h2>
+          <p>Hola ${nombre}, tu codigo es:</p>
+          <h1>${codigo}</h1>
+          <p>Expira en 15 minutos.</p>
+        `;
+        try {
+            await sendEmail({
+                to: email,
+                subject: 'Verificacion de cuenta',
+                html
+            });
+            return { success: true };
+        } catch (error) {
+            console.error('Error enviando email:',
+                error.response?.data || error.message);
+            throw new Error('Error al enviar correo de verificacion');
+        }
+    }
+
+    // Correo de recuperacion de contrasena
+    async sendPasswordResetEmail(email, nombre, codigo) {
+        const html = `
+          <h2>Recuperacion de contrasena</h2>
+          <p>Hola ${nombre}, tu codigo es:</p>
+          <h1 style="color:red">${codigo}</h1>
+          <p>Expira en 15 minutos.</p>
+        `;
+        try {
+            await sendEmail({
+                to: email,
+                subject: 'Recuperacion de contrasena',
+                html
+            });
+            return { success: true };
+        } catch (error) {
+            console.error('Error enviando email:',
+                error.response?.data || error.message);
+            throw new Error('Error al enviar correo de recuperacion');
+        }
+    }
+
+    // Correo de notificacion generica
+    async sendGenericNotificationEmail(
+        email, nombre, mensaje, enlaceAccion = null
+    ) {
+        const html = `
+          <p>Hola ${nombre},</p>
+          <p>${mensaje}</p>
+          ${enlaceAccion
+              ? `<p><a href="${enlaceAccion}">Ver mas</a></p>`
+              : ''
+          }
+        `;
+        try {
+            await sendEmail({
+                to: email,
+                subject: 'Notificacion en la plataforma',
+                html
+            });
+        } catch (error) {
+            console.error('Error enviando email:',
+                error.response?.data || error.message);
+        }
+    }
+}
+
+// Se exporta una instancia, no la clase.
+// Esto implementa el patron Singleton: en toda la aplicacion existe
+// un solo objeto EmailService compartido.
+module.exports = new EmailService();
+\end{lstlisting}
+
+\subsubsection{Explicaci\'on de decisiones de dise\~no}
+
+\begin{notacaja}[Funci\'on \code{sendEmail} separada de la clase]
+La funci\'on \code{sendEmail} es una funci\'on auxiliar interna que contiene
+la l\'ogica de bajo nivel (hacer la petici\'on HTTP con axios). No se
+exporta, por lo que ning\'un otro archivo del sistema puede llamarla
+directamente.
+
+Los m\'etodos p\'ublicos de la clase (\code{sendVerificationEmail}, etc.)
+construyen el HTML del correo y luego delegan en \code{sendEmail} para el
+env\'io. Esta separaci\'on de responsabilidades hace el c\'odigo m\'as
+f\'acil de mantener: si ma\~nana se cambia de Resend a otro proveedor, solo
+hay que modificar la funci\'on \code{sendEmail}.
+\end{notacaja}
+
+\begin{notacaja}[La guardia de \code{RESEND\_API\_KEY}]
+\begin{lstlisting}
+if (!apiKey) throw new Error('RESEND_API_KEY no esta configurado');
+\end{lstlisting}
+Esta l\'inea verifica si la variable de entorno existe antes de intentar
+usarla. Sin esta comprobaci\'on, si la variable no estuviera configurada,
+axios intentar\'ia hacer la petici\'on con el encabezado
+\texttt{Authorization: Bearer undefined}, lo cual devolver\'ia un error HTTP 401
+de Resend que ser\'ia m\'as dif\'icil de diagnosticar.
+
+Con la guardia, el error es inmediato y el mensaje es descriptivo:
+\texttt{RESEND\_API\_KEY no est\'a configurado}.
+\end{notacaja}
+
+\begin{notacaja}[\code{to: [to]} -- array de destinatarios]
+La API de Resend requiere que el campo \code{to} sea un array de strings,
+incluso cuando solo hay un destinatario. Si se enviara un string, la API
+rechazar\'ia la petici\'on con un error~400 (Bad Request).
+\end{notacaja}
+
+\begin{notacaja}[\code{timeout: 10000}]
+Si Resend no responde en 10 segundos, axios cancela la petici\'on y lanza un
+error. Sin este l\'imite, la petici\'on podr\'ia quedarse esperando
+indefinidamente (por ejemplo, si hay un problema de red), bloqueando el
+proceso de Node.js para esa petici\'on.
+\end{notacaja}
+
+\begin{notacaja}[\code{module.exports = new EmailService()}]
+En lugar de exportar la clase (que obligar\'ia a otros archivos a escribir
+\code{const svc = new EmailService(); svc.sendVerificationEmail(...)}),
+se exporta una instancia ya creada.
+
+Esto implementa el patr\'on \textbf{Singleton}: en toda la aplicaci\'on
+existe un \'unico objeto \code{EmailService}. Los m\'odulos de Node.js se
+cachean despu\'es de la primera carga, por lo que todos los archivos que
+hagan \code{require('./emailService')} reciben la misma instancia.
+\end{notacaja}
+
+\subsection{Variables de entorno necesarias}
+
+Para que el servicio funcione en Railway, se deben configurar las
+siguientes variables en la secci\'on \textbf{Variables} del servicio
+\texttt{nexorback}:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{5cm}p{7.5cm}}
+\toprule
+\textbf{Variable} & \textbf{Valor} \\
+\midrule
+\code{RESEND\_API\_KEY} & Clave API obtenida en \texttt{resend.com/api-keys}.
+                          Formato: \texttt{re\_xxxxxxxxxxxxxxxx} \\[4pt]
+\code{EMAIL\_FROM}      & Direcci\'on del remitente. Con el plan gratuito
+                          de Resend debe ser \texttt{onboarding@resend.dev}
+                          (s\'olo env\'ia al correo del due\~no de la cuenta).
+                          Con dominio verificado puede ser cualquier
+                          direcci\'on. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{Configuraci\'on del entorno de producci\'on en Railway}
+% ============================================================================
+
+Railway es una plataforma de despliegue en la nube similar a Heroku.
+El proyecto Nexor usa tres servicios separados dentro del mismo proyecto
+de Railway:
+
+\begin{itemize}
+  \item \textbf{nexorback}: el servidor Node.js con Express.
+  \item \textbf{nexorfront}: el frontend de React compilado con Vite.
+  \item \textbf{MySQL}: base de datos MySQL gestionada por Railway.
+\end{itemize}
+
+Cada uno de los cuatro ajustes siguientes fue necesario para que los tres
+servicios funcionaran correctamente en conjunto.
+
+\subsection{Ajuste~1: Detecci\'on autom\'atica de la base de datos}
+
+\subsubsection{El problema}
+
+En desarrollo local, la base de datos se conecta con variables individuales:
+\begin{lstlisting}[language={},style=bash,caption={Variables locales de la BD}]
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=mi_password
+DB_NAME=nexor_db
+\end{lstlisting}
+
+Railway, cuando crea un servicio MySQL, proporciona autom\'aticamente una
+variable de entorno llamada \code{MYSQL\_URL} con la siguiente forma:
+\begin{lstlisting}[language={},style=bash,caption={Variable de Railway}]
+MYSQL_URL=mysql://usuario:password@host:puerto/nombre_bd
+\end{lstlisting}
+Esta es una URL de conexi\'on que contiene todo en un solo string.
+El c\'odigo original solo manejaba las variables individuales, por lo que
+en Railway no pod\'ia conectarse a la base de datos.
+
+\subsubsection{La correcci\'on en \code{database.js}}
+
+\begin{lstlisting}[caption={database.js -- conexion adaptativa}]
+const mysql2 = require('mysql2/promise');
+
+let pool;
+
+if (process.env.MYSQL_URL) {
+    // En Railway: usar la URL completa
+    pool = mysql2.createPool({
+        uri: process.env.MYSQL_URL,
+        waitForConnections: true,
+        connectionLimit: 10,
+    });
+} else {
+    // En local: usar variables individuales
+    pool = mysql2.createPool({
+        host:     process.env.DB_HOST,
+        port:     process.env.DB_PORT || 3306,
+        user:     process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_NAME,
+        waitForConnections: true,
+        connectionLimit: 10,
+    });
+}
+
+module.exports = pool;
+\end{lstlisting}
+
+La sentencia \code{if (process.env.MYSQL\_URL)} detecta si el c\'odigo se
+ejecuta en Railway (donde esa variable existe) o en local (donde no existe).
+Esto permite usar exactamente el mismo c\'odigo en ambos entornos sin
+modificarlo al desplegar.
+
+\textbf{Pool de conexiones:} \code{createPool} crea un grupo de conexiones
+reutilizables a la base de datos (hasta 10 simult\'aneas). Esto es m\'as
+eficiente que abrir y cerrar una nueva conexi\'on TCP por cada consulta SQL.
+
+\subsection{Ajuste~2: Configuraci\'on de CORS}
+
+\subsubsection{\textquestiondown Qu\'e es CORS?}
+
+CORS (\textit{Cross-Origin Resource Sharing}) es un mecanismo de seguridad
+de los navegadores. Cuando el frontend (en \texttt{nexorfront.railway.app})
+hace una petici\'on al backend (en \texttt{nexorback.railway.app}), el
+navegador primero verifica si el backend permite peticiones desde ese origen.
+
+Si el backend no responde con el encabezado
+\code{Access-Control-Allow-Origin: https://nexorfront.railway.app}, el
+navegador bloquea la respuesta y el frontend recibe un error CORS, aunque
+el servidor haya procesado la petici\'on correctamente.
+
+\subsubsection{La correcci\'on en \code{app.js}}
+
+\begin{lstlisting}[caption={app.js -- CORS configurado correctamente}]
+const corsOptions = {
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    credentials: true,
+    methods: ['GET','POST','PUT','DELETE','PATCH','OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+};
+app.use(cors(corsOptions));
+\end{lstlisting}
+
+La variable \code{FRONTEND\_URL} se configura en Railway como:
+\code{https://nexorfront-production.up.railway.app}
+
+As\'i, en Railway el backend solo acepta peticiones del frontend de
+producci\'on, y en local acepta peticiones de \texttt{localhost:5173}.
+
+\subsection{Ajuste~3: \code{allowedHosts} en Vite}
+
+Cuando se usa el servidor de desarrollo de Vite (\code{vite preview}) en un
+dominio que no sea \code{localhost}, Vite bloquea las peticiones por defecto
+mostrando el mensaje ``\textit{Invalid host header}''.
+
+Se agreg\'o la configuraci\'on en \code{vite.config.js}:
+\begin{lstlisting}[caption={vite.config.js -- allowedHosts para Railway}]
+export default defineConfig({
+    plugins: [react()],
+    preview: {
+        host: '0.0.0.0',  // acepta conexiones de cualquier IP
+        allowedHosts: [
+            'nexorfront-production.up.railway.app',
+        ],
+    },
+    server: {
+        host: '0.0.0.0',
+    }
+});
+\end{lstlisting}
+
+\subsection{Ajuste~4: Script de inicio del frontend}
+
+Railway ejecuta el comando definido en el campo \code{start} de
+\code{package.json} para iniciar cada servicio.
+El \code{package.json} original del frontend no ten\'ia script \code{start}
+(solo \code{dev} para desarrollo y \code{build} para compilar).
+
+Se agreg\'o:
+\begin{lstlisting}[language={},style=bash,caption={frontend/package.json -- script start}]
+{
+    "scripts": {
+        "dev":   "vite",
+        "build": "vite build",
+        "start": "vite preview --port ${PORT:-4173} --host"
+    }
+}
+\end{lstlisting}
+
+\code{vite preview} sirve el build est\'atico (los archivos compilados en la
+carpeta \code{dist/}) como un servidor HTTP sencillo.
+\code{\$\{PORT:-4173\}} es sintaxis de bash: usa la variable de entorno
+\code{PORT} si existe (Railway la inyecta autom\'aticamente al crear el
+servicio), y si no existe usa el valor por defecto 4173.
+\code{--host} hace que Vite acepte conexiones desde cualquier IP, no solo
+desde \code{localhost}.
+
+\subsection{Ajuste~5: URLs del API en los 14 servicios del frontend}
+
+Todos los archivos en \code{frontend/src/services/} ten\'ian la URL del
+backend hardcodeada:
+\begin{lstlisting}[caption={Antes: URL fija}]
+const API_BASE_URL = 'http://localhost:3000/api/v1';
+\end{lstlisting}
+
+En producci\'on, esa URL apunta a la propia m\'aquina del servidor Railway
+en el puerto 3000, que no es donde est\'a el backend de Nexor.
+
+Se reemplaz\'o en los \textbf{14 archivos de servicio}:
+\begin{lstlisting}[caption={Despu\'es: URL din\'amica con fallback local}]
+const API_BASE_URL = import.meta.env.VITE_API_URL
+                  || 'http://localhost:3000/api/v1';
+\end{lstlisting}
+
+\code{import.meta.env.VITE\_API\_URL} es la forma en que Vite expone las
+variables de entorno al c\'odigo del frontend. Solo las variables que
+comienzan con \code{VITE\_} son accesibles en el navegador (las dem\'as se
+consideran secretas y no se incluyen en el bundle).
+
+En Railway, la variable \code{VITE\_API\_URL} se configura como:
+\begin{lstlisting}[language={},style=bash]
+VITE_API_URL=https://nexorback-production.up.railway.app/api/v1
+\end{lstlisting}
+
+El operador \code{||} garantiza compatibilidad con el entorno local:
+si la variable no est\'a definida (desarrollo), usa \code{localhost:3000}.
+
+% ============================================================================
+\section{Cronograma de actividades}
+% ============================================================================
+
+\begin{table}[H]
+\centering
+\caption{Cronograma -- Punto~1}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{|X|>{\centering\arraybackslash}p{2.5cm}|>{\centering\arraybackslash}p{2.5cm}|}
+\hline
+\rowcolor{nexordark}
+\textcolor{white}{\textbf{Actividad}} &
+\textcolor{white}{\textbf{05/05/2026}} &
+\textcolor{white}{\textbf{06/05/2026}} \\
+\hline
+\rowcolor{rowalt}
+\multicolumn{3}{|l|}{\textit{Mejoras funcionales}} \\
+\hline
+Mejora 2: Exportaci\'on de tareas a CSV &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+\rowcolor{rowalt}
+Mejora 3: Polling de notificaciones (60s) &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+Mejora 5: Bloqueo de fechas pasadas en reuniones &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+\rowcolor{rowalt}
+\multicolumn{3}{|l|}{\textit{Correcciones de errores}} \\
+\hline
+Error 1: Modal de reuniones silencioso &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+\rowcolor{rowalt}
+Error 2: Etiquetas invisibles (CSS) &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+Error 3: Clase duplicada en emailService &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+\rowcolor{rowalt}
+\multicolumn{3}{|l|}{\textit{Reescritura del servicio de correo}} \\
+\hline
+Reemplazo de nodemailer por Resend HTTP API &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+\rowcolor{rowalt}
+\multicolumn{3}{|l|}{\textit{Despliegue en producci\'on}} \\
+\hline
+Detecci\'on adaptativa de la base de datos &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+Configuraci\'on de CORS y Vite &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+\rowcolor{rowalt}
+URLs del API en 14 servicios del frontend &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} & \\
+\hline
+\multicolumn{3}{|l|}{\textit{Pruebas y verificaci\'on}} \\
+\hline
+\rowcolor{rowalt}
+Pruebas de todos los flujos en Railway & &
+  \cellcolor{nexordark!75}\textcolor{white}{\checkmark} \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Conclusi\'on}
+% ============================================================================
+
+Este informe document\'o en detalle todas las intervenciones realizadas sobre
+el sistema Nexor durante el Punto~1.
+
+Las \textbf{tres mejoras funcionales} seleccionadas (exportaci\'on CSV,
+polling de notificaciones y bloqueo de fechas) atacaron directamente los
+problemas m\'as visibles para el usuario final: la imposibilidad de extraer
+datos, el desfase en las notificaciones y la creaci\'on de datos inv\'alidos
+en la base de datos.
+
+Las \textbf{tres correcciones de errores} solucionaron comportamientos
+inesperados que afectaban la confianza en el sistema: el modal silencioso
+que confund\'ia al usuario, las etiquetas invisibles que hac\'ian ilegible
+el formulario de acceso, y el crash del servidor causado por la declaraci\'on
+duplicada.
+
+La \textbf{reescritura del servicio de correo} resolvi\'o un problema de
+infraestructura que hubiera impedido el funcionamiento de los flujos de
+verificaci\'on y recuperaci\'on de contrase\~na en producci\'on.
+
+La \textbf{configuraci\'on del despliegue} en Railway fue el paso que uni\'o
+todo: sin ella, ninguna mejora hubiera sido visible para los usuarios reales,
+ya que el sistema no podr\'ia haber arrancado correctamente.
+
+Cada cambio fue dise\~nado con un criterio claro: resolver un problema
+concreto, de la forma m\'as simple posible, sin introducir dependencias
+innecesarias ni complejidad adicional. Este principio --- hacer lo necesario
+y no m\'as --- es el que permite mantener el sistema en el tiempo sin que
+su complejidad crezca hasta ser inmanejable.
+
+\end{document}
