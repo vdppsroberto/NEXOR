@@ -39,8 +39,8 @@ const validateProject = [
         .withMessage('Estatus debe ser Activo, Finalizado o Cancelado'),
     body('nivel_riesgo')
         .optional()
-        .isIn(['Nulo', 'Bajo', 'Medio', 'Alto'])
-        .withMessage('Nivel de riesgo debe ser Nulo, Bajo, Medio o Alto'),
+        .isIn(['Nulo', 'Bajo', 'Medio', 'Alto', 'Crítico'])
+        .withMessage('Nivel de riesgo debe ser Nulo, Bajo, Medio, Alto o Crítico'),
     body('id_programa')
         .optional()
         .isInt({ min: 1 })
@@ -69,8 +69,8 @@ const validateProjectUpdate = [
         .withMessage('Estatus debe ser Activo, Finalizado o Cancelado'),
     body('nivel_riesgo')
         .optional()
-        .isIn(['Nulo', 'Bajo', 'Medio', 'Alto'])
-        .withMessage('Nivel de riesgo debe ser Nulo, Bajo, Medio o Alto'),
+        .isIn(['Nulo', 'Bajo', 'Medio', 'Alto', 'Crítico'])
+        .withMessage('Nivel de riesgo debe ser Nulo, Bajo, Medio, Alto o Crítico'),
     body('id_programa')
         .optional()
         .isInt({ min: 1 })
@@ -90,7 +90,7 @@ router.get('/',
     query('programa').optional().isInt({ min: 1 }).withMessage('Programa debe ser un número válido'),
     query('administrador').optional().isInt({ min: 1 }).withMessage('Administrador debe ser un número válido'),
     query('estatus').optional().isIn(['Activo', 'Finalizado', 'Cancelado']).withMessage('Estatus inválido'),
-    query('nivel_riesgo').optional().isIn(['Nulo', 'Bajo', 'Medio', 'Alto']).withMessage('Nivel de riesgo inválido'),
+    query('nivel_riesgo').optional().isIn(['Nulo', 'Bajo', 'Medio', 'Alto', 'Crítico']).withMessage('Nivel de riesgo inválido'),
     query('sortBy').optional().isIn(['fecha_creacion', 'nombre', 'estatus', 'nivel_riesgo']).withMessage('Campo de ordenamiento inválido'),
     query('sortOrder').optional().isIn(['ASC', 'DESC']).withMessage('Orden debe ser ASC o DESC'),
     handleValidationErrors,
@@ -227,6 +227,22 @@ router.post('/:id/recalculate-risk',
 // Recalcular nivel de riesgo de todos los proyectos activos
 router.post('/recalculate-all-risks',
     recalculateAllProjectsRiskController
+);
+
+// Chat interactivo con la IA local (Ollama/Qwen) — solo proyectos en riesgo Alto/Crítico
+const { getConversationController, sendMessageController } = require('../controllers/chatIAController');
+
+router.get('/:id/chat-ia',
+    param('id').isInt({ min: 1 }).withMessage('ID debe ser un número válido'),
+    handleValidationErrors,
+    getConversationController
+);
+
+router.post('/:id/chat-ia',
+    param('id').isInt({ min: 1 }).withMessage('ID debe ser un número válido'),
+    body('mensaje').trim().isLength({ min: 1, max: 2000 }).withMessage('El mensaje debe tener entre 1 y 2000 caracteres'),
+    handleValidationErrors,
+    sendMessageController
 );
 
 module.exports = router;

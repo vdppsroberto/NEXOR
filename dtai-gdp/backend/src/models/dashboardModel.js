@@ -81,6 +81,19 @@ const getProjectsRiskDistribution = async (userId) => {
   return await executeQuery(query, [userId]);
 };
 
+// Detalle del Índice de Riesgo Ponderado (IRP) por proyecto, incluyendo la sugerencia
+// de redistribución de carga generada por la IA local (Ollama/Qwen) cuando el IRP > 0.75.
+const getProjectsIRPDetail = async (userId) => {
+  const query = `
+    SELECT p.id, p.nombre, p.nivel_riesgo, p.irp_score, p.sugerencia_ia,
+           p.fecha_sugerencia_ia, p.fecha_ultimo_calculo_riesgo
+    FROM Proyectos p
+    WHERE p.id_administrador = ? AND p.estatus = 'Activo'
+    ORDER BY p.irp_score DESC
+  `;
+  return await executeQuery(query, [userId]);
+};
+
 // Proyectos por portafolio
 const getProjectsByPortfolio = async (userId) => {
   const query = `
@@ -319,6 +332,7 @@ module.exports = {
   getGeneralSummary,
   getProjectsStatusDistribution,
   getProjectsRiskDistribution,
+  getProjectsIRPDetail,
   getProjectsByPortfolio,
   getTasksStatusDistribution,
   getTasksPriorityDistribution,

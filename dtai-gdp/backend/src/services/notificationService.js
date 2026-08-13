@@ -13,7 +13,9 @@ const NotificationTypes = {
   REUNION_AGENDADA: 'reunion_agendada',
   DOCUMENTO_RECHAZADO: 'documento_rechazado',
   DOCUMENTO_FIRMADO: 'documento_firmado',
-  PROYECTO_ASIGNADO: 'proyecto_asignado'
+  PROYECTO_ASIGNADO: 'proyecto_asignado',
+  REUNION_PROXIMA: 'reunion_proxima',
+  RIESGO_ALTO_DETECTADO: 'riesgo_alto_detectado'
 };
 
 // Plantillas por tipo
@@ -40,6 +42,10 @@ const templates = {
     `El documento "${nombreDocumento}" ha sido firmado en el proyecto "${nombreProyecto}".`,
   [NotificationTypes.PROYECTO_ASIGNADO]: ({ nombreProyecto }) =>
     `Te han asignado al proyecto "${nombreProyecto}".`,
+  [NotificationTypes.REUNION_PROXIMA]: ({ tituloReunion, fecha, nombreProyecto }) =>
+    `Recordatorio: la reunión "${tituloReunion}" (${fecha}) del proyecto "${nombreProyecto}" es en menos de 24 horas.`,
+  [NotificationTypes.RIESGO_ALTO_DETECTADO]: ({ nombreProyecto, irpPorcentaje, nivelRiesgo }) =>
+    `El proyecto "${nombreProyecto}" alcanzó un riesgo ${nivelRiesgo} (IRP ${irpPorcentaje}%). La IA generó una sugerencia de redistribución de carga, revísala en el dashboard.`,
 };
 
 /**

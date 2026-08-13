@@ -42,7 +42,8 @@ const getAllProjectsWithPagination = async (page = 1, limit = 10, filters = {}, 
     if (!validSortOrders.includes(sortOrder.toUpperCase())) sortOrder = 'DESC';
 
     const query = `
-        SELECT p.id, p.nombre, p.descripcion, p.estatus, p.nivel_riesgo, p.fecha_creacion, 
+        SELECT p.id, p.nombre, p.descripcion, p.estatus, p.nivel_riesgo, p.fecha_creacion,
+               p.irp_score, p.sugerencia_ia, p.fecha_sugerencia_ia,
                p.id_programa, p.id_administrador, p.id_tipo_proyecto, tp.nombre_tipo as tipo_proyecto,
                pr.nombre as programa_nombre,
                port.nombre as portafolio_nombre,
@@ -99,7 +100,8 @@ const getProjectById = async (id, userId = null, userRole = null) => {
     }
 
     const query = `
-        SELECT p.id, p.nombre, p.descripcion, p.estatus, p.nivel_riesgo, p.fecha_creacion, 
+        SELECT p.id, p.nombre, p.descripcion, p.estatus, p.nivel_riesgo, p.fecha_creacion,
+               p.irp_score, p.sugerencia_ia, p.fecha_sugerencia_ia,
                p.id_programa, p.id_administrador, p.id_tipo_proyecto, tp.nombre_tipo as tipo_proyecto,
                pr.nombre as programa_nombre,
                port.nombre as portafolio_nombre,
@@ -205,32 +207,20 @@ const checkProgramOwnership = async (programId, userId, userRole) => {
 };
 
 /**
- * Calcula el nivel de riesgo de un proyecto según el estado de sus tareas:
- * - Alto: hay tareas vencidas (no completadas con fecha_vencimiento < ahora)
- * - Medio: hay tareas que vencen en los próximos 7 días (no completadas)
- * - Bajo: todas las tareas están dentro del plazo
- * - Nulo: sin tareas asociadas
+ * Calcula el nivel de riesgo de un proyecto usando el Índice de Riesgo Ponderado (IRP).
+ * Ver backend/src/services/riskService.js para la fórmula completa.
+ * Se requiere de forma perezosa (lazy require) para evitar dependencias circulares,
+ * ya que riskService también puede orquestar lógica que toca proyectos.
  */
 const calculateProjectRiskLevel = async (projectId) => {
-    const query = `
-        SELECT
-            SUM(CASE WHEN estatus != 'Completada' AND fecha_vencimiento < NOW() THEN 1 ELSE 0 END) as vencidas,
-            SUM(CASE WHEN estatus != 'Completada' AND fecha_vencimiento BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 7 DAY) THEN 1 ELSE 0 END) as proximas,
-            COUNT(*) as total
-        FROM Tareas
-        WHERE id_proyecto = ?
-    `;
-    const result = await executeQuery(query, [projectId]);
-    const row = result[0];
-
-    if (!row || row.total === 0) return 'Nulo';
-    if (row.vencidas > 0) return 'Alto';
-    if (row.proximas > 0) return 'Medio';
-    return 'Bajo';
+    const riskService = require('../services/riskService');
+    const { classification } = await riskService.calculateIRP(projectId);
+    return classification;
 };
 
 /**
- * Actualiza el nivel_riesgo de un proyecto en la base de datos
+ * Actualiza el nivel_riesgo de un proyecto en la base de datos.
+ * Se mantiene como utilidad simple; el recálculo completo del IRP usa riskModel.saveProjectRiskResult.
  */
 const updateProjectRiskLevel = async (projectId, nivelRiesgo) => {
     const query = `UPDATE Proyectos SET nivel_riesgo = ? WHERE id = ?`;
@@ -238,33 +228,23 @@ const updateProjectRiskLevel = async (projectId, nivelRiesgo) => {
 };
 
 /**
- * Recalcula y persiste el nivel de riesgo de un proyecto específico.
- * Retorna el nuevo nivel calculado.
+ * Recalcula y persiste el Índice de Riesgo Ponderado (IRP) de un proyecto específico.
+ * Si el IRP supera el umbral configurado (0.75 por defecto), dispara la generación
+ * de una sugerencia de redistribución de carga vía Ollama/Qwen. Retorna el nuevo nivel calculado.
  */
 const recalculateAndSaveProjectRisk = async (projectId) => {
-    const nivel = await calculateProjectRiskLevel(projectId);
-    await updateProjectRiskLevel(projectId, nivel);
-    return nivel;
+    const riskService = require('../services/riskService');
+    const result = await riskService.recalculateProjectRisk(projectId);
+    return result.nivel_riesgo;
 };
 
 /**
- * Recalcula el riesgo de TODOS los proyectos activos de un administrador.
+ * Recalcula el IRP de TODOS los proyectos activos (opcionalmente de un administrador).
  */
 const recalculateAllProjectsRisk = async (adminId = null) => {
-    let query = `SELECT id FROM Proyectos WHERE estatus = 'Activo'`;
-    const params = [];
-    if (adminId) {
-        query += ' AND id_administrador = ?';
-        params.push(adminId);
-    }
-    const projects = await executeQuery(query, params);
-    const results = await Promise.all(
-        projects.map(async (p) => {
-            const nivel = await recalculateAndSaveProjectRisk(p.id);
-            return { id: p.id, nivel_riesgo: nivel };
-        })
-    );
-    return results;
+    const riskService = require('../services/riskService');
+    const results = await riskService.recalculateAllProjectsRisk(adminId);
+    return results.map(r => ({ id: r.id, nivel_riesgo: r.nivel_riesgo, irp_score: r.irp_score }));
 };
 
 module.exports = {

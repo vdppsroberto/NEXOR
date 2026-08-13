@@ -47,6 +47,21 @@ const getProjectsRiskDistribution = async (req, res, next) => {
   }
 };
 
+const getProjectsIRPDetail = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const detail = await dashboardModel.getProjectsIRPDetail(userId);
+
+    res.status(200).json({
+      success: true,
+      message: 'Detalle del Índice de Riesgo Ponderado obtenido exitosamente',
+      data: detail
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getProjectsByPortfolio = async (req, res, next) => {
   try {
     const userId = req.user.id;
@@ -180,6 +195,7 @@ module.exports = {
   getGeneralSummary,
   getProjectsStatusDistribution,
   getProjectsRiskDistribution,
+  getProjectsIRPDetail,
   getProjectsByPortfolio,
   getTasksStatusDistribution,
   getTasksPriorityDistribution,

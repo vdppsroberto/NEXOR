@@ -40,6 +40,19 @@ const getProjectsRiskDistribution = async (req, res, next) => {
   }
 };
 
+const getProjectsIRPDetail = async (req, res, next) => {
+  try {
+    const detail = await superadminMetricsModel.getProjectsIRPDetail();
+    res.status(200).json({
+      success: true,
+      message: 'Detalle global del Índice de Riesgo Ponderado obtenido exitosamente',
+      data: detail
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getProjectsByPortfolio = async (req, res, next) => {
   try {
     const projects = await superadminMetricsModel.getProjectsByPortfolio();
@@ -153,6 +166,7 @@ module.exports = {
   getGeneralSummary,
   getProjectsStatusDistribution,
   getProjectsRiskDistribution,
+  getProjectsIRPDetail,
   getProjectsByPortfolio,
   getTasksStatusDistribution,
   getTasksPriorityDistribution,

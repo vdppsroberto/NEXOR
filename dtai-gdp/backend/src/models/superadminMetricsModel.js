@@ -55,6 +55,20 @@ const getProjectsRiskDistribution = async () => {
   return await executeQuery(query);
 };
 
+// Detalle global del Índice de Riesgo Ponderado (IRP) por proyecto + sugerencia de IA
+const getProjectsIRPDetail = async () => {
+  const query = `
+    SELECT p.id, p.nombre, p.nivel_riesgo, p.irp_score, p.sugerencia_ia,
+           p.fecha_sugerencia_ia, p.fecha_ultimo_calculo_riesgo,
+           CONCAT(u.nombre, ' ', u.apellido) as administrador
+    FROM Proyectos p
+    JOIN Usuarios u ON p.id_administrador = u.id
+    WHERE p.estatus = 'Activo'
+    ORDER BY p.irp_score DESC
+  `;
+  return await executeQuery(query);
+};
+
 // Proyectos por portafolio (global)
 const getProjectsByPortfolio = async () => {
   const query = `
@@ -242,6 +256,7 @@ module.exports = {
   getGeneralSummary,
   getProjectsStatusDistribution,
   getProjectsRiskDistribution,
+  getProjectsIRPDetail,
   getProjectsByPortfolio,
   getTasksStatusDistribution,
   getTasksPriorityDistribution,

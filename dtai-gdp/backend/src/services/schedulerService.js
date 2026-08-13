@@ -4,6 +4,7 @@
 const cron = require('node-cron');
 const { executeQuery } = require('../config/database');
 const { notify, NotificationTypes } = require('./notificationService');
+const riskService = require('./riskService');
 
 /**
  * Obtiene tareas vencidas con sus datos para notificación.
@@ -12,7 +13,7 @@ const { notify, NotificationTypes } = require('./notificationService');
  */
 const getOverdueTasksForNotification = async () => {
   const query = `
-    SELECT 
+    SELECT
       t.id,
       t.nombre AS nombre_tarea,
       t.fecha_vencimiento,
@@ -93,6 +94,150 @@ const updatePendingSignatureDocuments = async () => {
 };
 
 /**
+ * Recalcula el Índice de Riesgo Ponderado (IRP) de todos los proyectos activos.
+ * Cuando el IRP de un proyecto supera 0.75 dispara automáticamente la generación
+ * de una sugerencia de redistribución de carga vía Ollama/Qwen (ver riskService).
+ * Se ejecuta diariamente a las 06:00 AM (cada 24 horas).
+ */
+const recalculateAllProjectsRiskJob = async () => {
+  try {
+    console.log('[Scheduler] Recalculando IRP de todos los proyectos activos...');
+    const results = await riskService.recalculateAllProjectsRisk();
+    const enRiesgo = results.filter(r => r.sugerencia_generada).length;
+    console.log(`[Scheduler] IRP recalculado para ${results.length} proyecto(s). ${enRiesgo} con sugerencia de IA generada.`);
+  } catch (error) {
+    console.error('[Scheduler] Error en recalculateAllProjectsRiskJob:', error.message);
+  }
+};
+
+/**
+ * Notifica reuniones agendadas que inician dentro de las próximas 24 horas.
+ * Usa el flag recordatorio_enviado para no notificar la misma reunión más de una vez.
+ * Se ejecuta diariamente a las 08:30 AM.
+ */
+const notifyUpcomingMeetings = async () => {
+  try {
+    console.log('[Scheduler] Verificando reuniones próximas...');
+    const query = `
+      SELECT
+        r.id, r.titulo, r.fecha_hora_inicio, r.id_proyecto, r.id_creador,
+        p.nombre AS nombre_proyecto,
+        DATE_FORMAT(r.fecha_hora_inicio, '%d/%m/%Y %H:%i') AS fecha_fmt
+      FROM Reuniones r
+      LEFT JOIN Proyectos p ON r.id_proyecto = p.id
+      WHERE r.estatus = 'Agendada'
+        AND r.recordatorio_enviado = 0
+        AND r.fecha_hora_inicio BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 24 HOUR)
+    `;
+    const meetings = await executeQuery(query);
+
+    if (meetings.length === 0) {
+      console.log('[Scheduler] No hay reuniones próximas por notificar.');
+      return;
+    }
+
+    for (const meeting of meetings) {
+      try {
+        const participantsQuery = `
+          SELECT DISTINCT id_usuario FROM Reunion_Participantes WHERE id_reunion = ?
+        `;
+        const participants = await executeQuery(participantsQuery, [meeting.id]);
+        const destinatarios = Array.from(new Set([
+          meeting.id_creador,
+          ...participants.map(p => p.id_usuario)
+        ]));
+
+        await notify({
+          tipo: NotificationTypes.REUNION_PROXIMA,
+          destinatarios,
+          parametros: {
+            tituloReunion: meeting.titulo,
+            fecha: meeting.fecha_fmt,
+            nombreProyecto: meeting.nombre_proyecto || 'Sin proyecto asociado'
+          },
+          enlaceAccion: meeting.id_proyecto ? `/proyectos/${meeting.id_proyecto}/reuniones` : null,
+          enviarCorreo: true
+        });
+
+        await executeQuery(
+          'UPDATE Reuniones SET recordatorio_enviado = 1 WHERE id = ?',
+          [meeting.id]
+        );
+      } catch (err) {
+        console.error(`[Scheduler] Error notificando reunión ID ${meeting.id}:`, err.message);
+      }
+    }
+
+    console.log(`[Scheduler] ${meetings.length} recordatorio(s) de reunión enviado(s).`);
+  } catch (error) {
+    console.error('[Scheduler] Error en notifyUpcomingMeetings:', error.message);
+  }
+};
+
+/**
+ * Notifica a los firmantes con firma pendiente cuando una versión de documento lleva
+ * más de 3 días esperando su firma. Usa recordatorio_enviado para no repetir el aviso.
+ * Se ejecuta diariamente a las 09:00 AM.
+ */
+const notifyPendingDocuments = async () => {
+  try {
+    console.log('[Scheduler] Verificando documentos con firma pendiente por recordar...');
+    const query = `
+      SELECT
+        dv.id AS version_id, dv.numero_version,
+        d.nombre_documento, d.id_proyecto,
+        p.nombre AS nombre_proyecto
+      FROM Documento_Versiones dv
+      JOIN Documentos d ON dv.id_documento = d.id
+      JOIN Proyectos p ON d.id_proyecto = p.id
+      WHERE dv.estatus = 'Pendiente'
+        AND dv.recordatorio_enviado = 0
+        AND dv.fecha_subida < DATE_SUB(NOW(), INTERVAL 3 DAY)
+    `;
+    const versions = await executeQuery(query);
+
+    if (versions.length === 0) {
+      console.log('[Scheduler] No hay documentos pendientes por recordar.');
+      return;
+    }
+
+    for (const version of versions) {
+      try {
+        const firmantesQuery = `
+          SELECT id_usuario FROM Firmantes_Documento
+          WHERE id_documento_version = ? AND firmado = 0 AND rechazo = 0
+        `;
+        const firmantes = await executeQuery(firmantesQuery, [version.version_id]);
+
+        if (firmantes.length > 0) {
+          await notify({
+            tipo: NotificationTypes.DOCUMENTO_FIRMA_PENDIENTE,
+            destinatarios: firmantes.map(f => f.id_usuario),
+            parametros: {
+              nombreDocumento: version.nombre_documento,
+              nombreProyecto: version.nombre_proyecto
+            },
+            enlaceAccion: `/proyectos/${version.id_proyecto}/documentos`,
+            enviarCorreo: true
+          });
+        }
+
+        await executeQuery(
+          'UPDATE Documento_Versiones SET recordatorio_enviado = 1 WHERE id = ?',
+          [version.version_id]
+        );
+      } catch (err) {
+        console.error(`[Scheduler] Error notificando versión de documento ID ${version.version_id}:`, err.message);
+      }
+    }
+
+    console.log(`[Scheduler] ${versions.length} recordatorio(s) de documento pendiente enviado(s).`);
+  } catch (error) {
+    console.error('[Scheduler] Error en notifyPendingDocuments:', error.message);
+  }
+};
+
+/**
  * Inicializa todos los cron jobs del sistema.
  * Llamar una sola vez al arrancar el servidor.
  */
@@ -111,11 +256,35 @@ const initScheduler = () => {
     timezone: 'America/Mexico_City'
   });
 
+  // Recalcular el IRP de todos los proyectos activos cada 24 horas (06:00 AM)
+  cron.schedule('0 6 * * *', async () => {
+    await recalculateAllProjectsRiskJob();
+  }, {
+    timezone: 'America/Mexico_City'
+  });
+
+  // Recordatorios de reuniones próximas (dentro de 24h) — 08:30 AM
+  cron.schedule('30 8 * * *', async () => {
+    await notifyUpcomingMeetings();
+  }, {
+    timezone: 'America/Mexico_City'
+  });
+
+  // Recordatorios de documentos con firma pendiente (>3 días) — 09:00 AM
+  cron.schedule('0 9 * * *', async () => {
+    await notifyPendingDocuments();
+  }, {
+    timezone: 'America/Mexico_City'
+  });
+
   console.log('[Scheduler] Automatizaciones programadas iniciadas correctamente.');
 };
 
 module.exports = {
   initScheduler,
-  notifyOverdueTasks,         // Exportado para tests manuales
-  updatePendingSignatureDocuments  // Exportado para tests manuales
+  notifyOverdueTasks,               // Exportado para tests manuales
+  updatePendingSignatureDocuments,  // Exportado para tests manuales
+  recalculateAllProjectsRiskJob,    // Exportado para tests manuales
+  notifyUpcomingMeetings,           // Exportado para tests manuales
+  notifyPendingDocuments            // Exportado para tests manuales
 };

@@ -4,6 +4,7 @@ const {
   getGeneralSummary,
   getProjectsStatusDistribution,
   getProjectsRiskDistribution,
+  getProjectsIRPDetail,
   getProjectsByPortfolio,
   getTasksStatusDistribution,
   getTasksPriorityDistribution,
@@ -30,6 +31,9 @@ router.get('/projects-status', getProjectsStatusDistribution);
 
 // Distribución de riesgo de proyectos (global)
 router.get('/projects-risk', getProjectsRiskDistribution);
+
+// Detalle global del Índice de Riesgo Ponderado (IRP) por proyecto + sugerencia de IA (Ollama/Qwen)
+router.get('/projects-irp', getProjectsIRPDetail);
 
 // Proyectos por portafolio (global)
 router.get('/projects-by-portfolio', getProjectsByPortfolio);

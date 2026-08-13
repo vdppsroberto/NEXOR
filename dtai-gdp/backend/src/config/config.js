@@ -57,6 +57,18 @@ const config = {
     name: process.env.APP_NAME || 'Backend API',
     version: process.env.APP_VERSION || '1.0.0',
     description: process.env.APP_DESCRIPTION || 'Backend API con Express.js y MySQL'
+  },
+
+  // Configuración de IA local (Ollama + Qwen) para el módulo de Índice de Riesgo Ponderado (IRP)
+  ollama: {
+    baseUrl: process.env.OLLAMA_BASE_URL || 'http://localhost:11434',
+    model: process.env.OLLAMA_MODEL || 'qwen2.5:7b',
+    timeoutMs: parseInt(process.env.OLLAMA_TIMEOUT_MS) || 60000
+  },
+
+  // Umbral del IRP a partir del cual se dispara la sugerencia de IA
+  irp: {
+    aiThreshold: parseFloat(process.env.IRP_AI_THRESHOLD) || 0.75
   }
 };
 
